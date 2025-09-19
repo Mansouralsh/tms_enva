@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load static %}
+
+  {% comment %} <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"> {% endcomment %}
+
+    <link rel="stylesheet" type="text/css" href="{% static 'permission/css/per.css' %}">
+    <link rel="stylesheet" href="{% static 'core/css/bootstrap-icons.css' %}">
+{% comment %} <link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}"> {% endcomment %}
+
+    <link rel="stylesheet" type="text/css" href="{% static 'core/css/style.css' %}">
+
+ <link rel="stylesheet" type="text/css" href="{% static 'core/css/style-header.css' %}">
+
+<!-- زر فتح المودال -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addOperationModal">
+  <i class="fa-solid fa-save"></i> إضافة
+</button>
+
+<div class="permissions-page">
+    <!-- رأس الصفحة -->
+    <div class="permissions-header">
+        <div class="header-content">
+            <i class="fas fa-user-shield icon"></i>
+            <div class="divider"></div>
+            <h1>إدارة الصلاحيات</h1>
+        </div>
+        
+    </div>
+
+    <!-- فلترة الأدوار -->
+   
+
+    <!-- المحتوى الرئيسي -->
+    <div class="main-container" dir="rtl">
+        <!-- قسم الصلاحيات -->
+        <div class="permissions-side">
+            <div class="permissions-container">
+                <form method="post" action="{% url 'manage_permissions' %}" class="permissions-form">
+                    {% csrf_token %}
+                    <button type="submit" name="add_permission" id="per_per" class="save-btn">
+            <i class="fa-solid fa-save"></i> حفظ الصلاحيات
+        </button>
+
+         <div class="filter-section">
+        <div class="filter-container">
+            <label for="role" class="role-label">
+                <i class="fa-solid fa-user-tie"></i> اختر الدور:
+            </label>
+            <select id="role" name="role_id" class="role-dropdown">
+                <option value="">-- اختر دورًا --</option>
+                {% for role in roles %}
+                    <option value="{{ role.role_id }}" {% if role == selected_role %}selected{% endif %}>
+                        {{ role.role_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+                    
+                    <div class="operations-list">
+                        {% for operation in operations %}
+                            <div class="operation-section">
+                                <h3 class="operation-header" onclick="toggleTree(this)">
+                                    <span class="toggle-icon"><i class="fa-solid fa-caret-down"></i></span>
+                                    <i class="fa-solid fa-folder-open"></i>
+                                    {{ operation.operation_name }}
+                                </h3>
+                                <ul class="sub-operations">
+                                    {% for sub_op in operation.sub_operations.all %}
+                                        <li class="sub-operation-item">
+                                            <label class="checkbox-label">
+                                                <input type="checkbox" class="parent-checkbox" name="permissions[]" value="{{ sub_op.operation_id }}"
+                                                {% if sub_op.operation_id in role_permissions %}checked{% endif %} onchange="toggleChildren(this)">
+                                                <i class="fa-solid fa-file-alt"></i> {{ sub_op.operation_name }}
+                                            </label>
+                                            {% if sub_op.children.all %}
+                                                <ul class="nested-operations">
+                                                    {% for child in sub_op.children.all %}
+                                                        <li>
+                                                            <label class="checkbox-label">
+                                                                <input type="checkbox" class="child-checkbox" name="permissions[]" value="{{ child.id }}"
+                                                                {% if child.id in role_permissions %}checked{% endif %} onchange="checkParent(this)">
+                                                                <i class="fa-solid fa-file-invoice"></i> {{ child.operation_name }}
+                                                            </label>
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                </form>
+            </div>
+        </div>
+
+        <!-- الخط الفاصل -->
+        <div class="vertical-divider"></div>
+
+        <!-- قسم المعلومات -->
+        <div class="info-side">
+            <div class="info-container">
+                <h2 class="info-title">
+                    <i class="fa-solid fa-users-gear"></i> تفاصيل الدور
+                </h2>
+                
+                <div class="info-card">
+                    <div class="info-item">
+                        <i class="fa-solid fa-user-group"></i>
+                        <div class="info-content">
+                            <h3>المستخدمون في هذا الدور</h3>
+                            <ul id="users-in-role">
+                                {% for employee in employees %}
+                                    <li>{{ employee.employee_name }}</li>
+                                {% empty %}
+                                    <li>لا يوجد مستخدمون في هذا الدور</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    
+                     <div class="info-item">
+                        <i class="fa-solid fa-circle-info"></i>
+                        <div class="info-content">
+                            <h3>إحصائيات</h3>
+                            <p>عدد الصلاحيات الممنوحة: <span>{{ role_permissions|length }}</span></p>
+                            <p>عدد المستخدمين: <span>{{ employees|length }}</span></p>
+                        </div>
+                    </div> 
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Modal -->
+<div class="modal fade" id="addOperationModal" tabindex="-1" aria-labelledby="addOperationModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'add_operation' %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title" id="addOperationModalLabel">إضافة عملية</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="operationName" class="form-label">اسم العملية</label>
+            <input type="text" class="form-control" id="operationName" name="operation_name" required>
+          </div>
+          <div class="mb-3">
+            <label for="parentOperation" class="form-label">العملية الرئيسية</label>
+            <select class="form-select" id="parentOperation" name="parent_operation">
+              <option value="">بدون</option>
+              {% for op in operations %}
+              <option value="{{ op.operation_id }}">{{ op.operation_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" class="btn btn-success">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="{% static 'javaScript/script.js' %}"></script>
+
+<script src="{% static 'permission/js/permissio.js' %}"></script>
+
+{% endblock %}

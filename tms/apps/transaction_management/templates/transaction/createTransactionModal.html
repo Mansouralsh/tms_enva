@@ -1,0 +1,195 @@
+{% load static %}
+{% load widget_tweaks %}
+
+<link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+
+<div class="modal fade" id="createTransactionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+      <div class="modal-content shadow-lg rounded-4">
+          <!-- رأس النافذة -->
+          <div class="modal-header bg-gradient-primary text-white py-3">
+              <h5 class="modal-title fw-semibold">
+                  <i class="fas fa-exchange-alt me-2"></i>إنشاء معاملة جديدة
+              </h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+          </div>
+          
+          <!-- محتوى النافذة -->
+          <div class="modal-body p-4">
+              <form method="post" action="{% url 'create_transaction' %}" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  
+                  <!-- القسم الرئيسي -->
+                  <div class="row g-4">
+                      <!-- معلومات أساسية -->
+                      <div class="col-lg-6">
+                          <div class="card border-0 shadow-sm h-100">
+                              <div class="card-header bg-soft-primary">
+                                  <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>المعلومات الأساسية</h6>
+                              </div>
+                              <div class="card-body">
+                                  <div class="mb-3">
+                                      <label class="form-label fw-medium text-primary">
+                                          <i class="fas fa-tag me-1"></i>اسم المعاملة
+                                      </label>
+                                      {{ transaction_form.transaction_name|add_class:"form-control form-control-sm" }}
+                                  </div>
+                                  
+                                  <div class="mb-3">
+                                      <label class="form-label fw-medium text-primary">
+                                          <i class="fas fa-network-wired me-1"></i>سير العمل
+                                      </label>
+                                      {{ transaction_form.workflow|add_class:"form-select form-select-sm" }}
+                                  </div>
+                                  
+                                  <div class="mb-3">
+                                      <label class="form-label fw-medium text-primary">
+                                          <i class="fas fa-align-left me-1"></i>الوصف
+                                      </label>
+                                      {{ transaction_form.description|add_class:"form-control form-control-sm" }}
+                                  </div>
+                              </div>
+                          </div>
+                      </div>
+
+                    <!-- قسم المرفقات -->
+                      <div class="col-lg-6">
+                          <div class="card border-0 shadow-sm h-100">
+                              <div class="card-header bg-soft-success">
+                                  <h6 class="mb-0"><i class="fas fa-paperclip me-2"></i>المرفقات</h6>
+                              </div>
+                              <div class="card-body">
+                                  <div class="dropzone rounded-3 p-4 text-center mb-3" id="attachmentDropzone">
+                                      <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                      <p class="text-muted mb-2">اسحب الملفات هنا أو انقر للتحميل</p>
+                                      {{attachment_form.file}}
+
+                                  
+                                      <small class="text-muted">الحد الأقصى 25MB لكل ملف</small>
+                                  </div>
+                                  
+                                  <div class="attachments-preview" id="attachmentsPreview"></div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+
+                  <!-- حقول المعاملة الديناميكية -->
+                  <div class="card border-0 shadow-sm mt-4">
+                      <div class="card-header bg-soft-warning">
+                          <div class="d-flex justify-content-between align-items-center">
+                              <h6 class="mb-0"><i class="fas fa-cogs me-2"></i>حقول مخصصة</h6>
+                              <button type="button" id="add-field" class="btn btn-sm btn-success">
+                                  <i class="fas fa-plus-circle me-2"></i>إضافة حقل
+                              </button>
+                          </div>
+                      </div>
+                      <div class="card-body">
+                          <div class="table-responsive">
+                              <table class="table table-borderless align-middle dynamic-field-table">
+                                <thead class="bg-light">
+                                  <tr>
+                                      <th class="field-name-header">اسم الحقل</th>
+                                      <th class="field-type-header">نوع الحقل</th>
+                                      <th class="required-header">إلزامي</th>
+                                      <th class="max-length-header">طول الحقل</th>
+                                      <th class="default-value-header">القيمة الافتراضية</th>
+                                      <th class="options-header conditional-field">خيارات</th>
+                                      <th class="extensions-header conditional-field">الامتدادات</th>
+                                      <th></th>
+                                  </tr>
+                              </thead>
+                              <tbody id="dynamic-fields">
+                                  <tr class="field-row">
+                                      <!-- اسم الحقل -->
+                                      <td>
+                                        {{ dynamic_field_form.field_name|add_class:"form-control form-control-sm" }}
+                                      </td>
+                                      
+                                      <!-- نوع الحقل -->
+                                      <td>
+                                        {{ dynamic_field_form.field_type|add_class:"form-select form-select-sm field-type-select" }}
+                                        <small class="form-text text-muted field-type-help"></small>
+                                      </td>
+                                      
+                                      <!-- إلزامي -->
+                                      <td class="text-center">
+                                          <div class="form-check form-switch">
+                                              {{ dynamic_field_form.required|add_class:"form-check-input required-switch" }}
+                                          </div>
+                                      </td>
+                                      
+                                      <!-- طول الحقل -->
+                                      <td>
+                                        {{ dynamic_field_form.max_length|add_class:"form-control form-control-sm max-length-input" }}
+                                      </td>
+                                      
+                                      <!-- القيمة الافتراضية -->
+                                      <td class="default-value">
+                                        {{ dynamic_field_form.default_value|add_class:"form-control form-control-sm" }}
+                                      </td>
+                                      
+                                      <!-- خيارات القائمة -->
+                                      <td class="conditional-field options-input" data-bs-toggle="tooltip" title="أدخل الخيارات مفصولة بفاصلة (,)">
+                                          {{ dynamic_field_form.options|add_class:"form-control form-control-sm" }}
+                                      </td>
+
+                                      <!-- الامتدادات -->
+                                      <td class="conditional-field extensions-input" data-bs-toggle="tooltip" title="أدخل الامتدادات المسموحة مفصولة بفاصلة (,)">
+                                          {{ dynamic_field_form.allowed_extensions_input|add_class:"form-control form-control-sm" }}
+                                      </td>
+
+                                      <!-- زر الحذف -->
+                                      <td>
+                                          <button type="button" class="btn btn-danger btn-sm remove-field">
+                                              <i class="fas fa-trash-alt"></i>
+                                          </button>
+                                      </td>
+                                  </tr>
+                              </tbody>
+                              </table>
+                          </div>
+                      </div>
+                  </div>
+
+                  <!-- أزرار الإجراءات -->
+                  <div class="modal-footer bg-soft-light mt-4">
+                      <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
+                          <i class="fas fa-times-circle me-2"></i>إلغاء
+                      </button>
+                      <button type="submit" class="btn btn-primary btn-sm">
+                          <i class="fas fa-save me-2"></i>حفظ المعاملة
+                      </button>
+                  </div>
+              </form>
+          </div>
+      </div>
+  </div>
+</div>
+
+
+<!--  view Transaction Details -->
+
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+  <div class="modal-dialog  modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detailsModalLabel">تفاصيل المعاملة</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="transaction-details">تحميل التفاصيل...</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+
+

@@ -1,0 +1,226 @@
+{% load custom_filters %}
+
+<div class="modal fade" id="createWorkflow" tabindex="-1" aria-labelledby="createTransactionPathModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 800px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-road"></i> إنشاء سير عمل جديد</h5>
+                <button type="button" class="btn btn-icon" data-bs-dismiss="modal">
+                    <i class="fas fa-times-circle text-secondary fa-lg"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <form method="post" action="{% url 'create-workflow' %}" id="workflowForm">
+                    {% csrf_token %}
+                    {{ transaction_path_formset.management_form }}
+
+                    <!-- عرض أخطاء النموذج الرئيسي -->
+                    {% if workflow_form.errors %}
+                    <div class="alert alert-danger">
+                        <ul>
+                            {% for error in workflow_form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- حقول النموذج الرئيسي -->
+                    <div class="form-main">
+                        <div class="form-group mb-3">
+                            <label for="{{ workflow_form.workflow_name.id_for_label }}" class="form-label">
+                                {{ workflow_form.workflow_name.label }}
+                            </label>
+                            {{ workflow_form.workflow_name }}
+                            {{ workflow_form.workflow_name.errors }}
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ workflow_form.workflow_description.id_for_label }}" class="form-label">
+                                {{ workflow_form.workflow_description.label }}
+                            </label>
+                            {{ workflow_form.workflow_description }}
+                            {{ workflow_form.workflow_description.errors }}
+                        </div>
+
+                        <div class="form-group mb-3 form-check form-switch">
+                            <label class="form-check-label" for="{{ workflow_form.is_active.id_for_label }}">
+                                {{ workflow_form.is_active.label }}
+                            </label>
+                            {{ workflow_form.is_active }}
+                            {{ workflow_form.is_active.errors }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- قسم إدارة المسارات -->
+                    <div class="paths-management">
+                        <h5 class="mb-3">إدارة المسارات</h5>
+                        
+                        {% if transaction_path_formset.non_form_errors %}
+                        <div class="alert alert-danger">
+                            {{ transaction_path_formset.non_form_errors }}
+                        </div>
+                        {% endif %}
+
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="pathsTable">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>اسم المسار</th>
+                                        <th>المسار الأب</th>
+                                        <th>القسم</th>
+                                        <th>الموظف</th>
+                                        <th>التسلسل</th>
+                                        <th>الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pathsContainer">
+                                    {% for form in transaction_path_formset %}
+                                    <tr class="text-center path-row">
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            {{ form.step_name|add_class:"form-control" }}
+                                        </td>
+                                        <td>
+                                            {{ form.parent|add_class:"form-select" }}
+                                        </td>
+                                        <td>
+                                            {{ form.organization_structure|add_class:"form-select" }}
+                                        </td>
+                                        <td>
+                                            {{ form.employee|add_class:"form-select" }}
+                                        </td>
+                                        <td>
+                                            {{ form.sequence|add_class:"form-control" }}
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm remove-path">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            {{ form.DELETE }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <button type="button" id="add-path" class="btn btn-success mt-2">
+                            <i class="fas fa-plus-circle"></i> إضافة مسار
+                        </button>
+                    </div>
+
+                    <div class="modal-footer mt-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> حفظ السير
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- نموذج فارغ مخفي للاستنساخ -->
+<div id="empty-form" style="display: none;">
+    <table>
+        <tbody>
+            <tr class="text-center path-row">
+                <td>0</td>
+                <td>
+                    <input type="text" name="transaction_path-__prefix__-step_name" 
+                           class="form-control" placeholder="اسم المسار">
+                </td>
+                <td>
+                    <select name="transaction_path-__prefix__-parent" class="form-select">
+                        <option value="">اختر المسار الأب</option>
+                        {% for path in existing_paths %}
+                        <option value="{{ path.id }}">{{ path.step_name }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <select name="transaction_path-__prefix__-organization_structure" class="form-select">
+                        <option value="">اختر القسم</option>
+                        {% for dept in depts %}
+                        <option value="{{ dept.id }}">{{ dept.name }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <select name="transaction_path-__prefix__-employee" class="form-select">
+                        <option value="">اختر الموظف</option>
+                        {% for employee in employees %}
+                        <option value="{{ employee.id }}">{{ employee.name }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <input type="number" name="transaction_path-__prefix__-sequence" 
+                           class="form-control" value="0">
+                </td>
+                <td>
+                    <button type="button" class="btn btn-danger btn-sm remove-path">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(document).ready(function() {
+    const $totalForms = $('#id_transaction_path-TOTAL_FORMS');
+    let formCount = parseInt($totalForms.val()) || 0;
+
+    function updateFormIndices() {
+        $('#pathsContainer tr').each(function(index) {
+            $(this).find('td:first').text(index + 1);
+            $(this).find(':input').each(function() {
+                const name = $(this).attr('name')?.replace(/transaction_path-\d+-/, `transaction_path-${index}-`);
+                const id = $(this).attr('id')?.replace(/id_transaction_path-\d+-/, `id_transaction_path-${index}-`);
+                if (name) $(this).attr('name', name);
+                if (id) $(this).attr('id', id);
+            });
+        });
+        $totalForms.val(formCount);
+    }
+
+    $('#add-path').click(function() {
+        const newRow = $('#empty-form tr').clone(true);
+        newRow.html(newRow.html().replace(/__prefix__/g, formCount));
+        
+        // نسخ خيارات select من الصف الأول
+        const firstRow = $('#pathsContainer tr:first');
+        newRow.find('select[name$="-parent"]').html(firstRow.find('select[name$="-parent"]').html());
+        newRow.find('select[name$="-organization_structure"]').html(firstRow.find('select[name$="-organization_structure"]').html());
+        newRow.find('select[name$="-employee"]').html(firstRow.find('select[name$="-employee"]').html());
+
+        $('#pathsContainer').append(newRow);
+        formCount++;
+        updateFormIndices();
+    });
+
+    $(document).on('click', '.remove-path', function() {
+        const row = $(this).closest('tr');
+        const deleteField = row.find('input[name$="-DELETE"]');
+        if (deleteField.length) {
+            deleteField.val('on');
+            row.hide();
+        } else {
+            row.remove();
+            formCount--;
+        }
+        updateFormIndices();
+    });
+});
+</script>

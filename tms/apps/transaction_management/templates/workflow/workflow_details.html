@@ -1,0 +1,243 @@
+
+<Style>
+  td {
+    font-size: 0.85rem; /* تصغير الخط */
+}
+
+</Style>
+
+<form method="POST" action="{% url 'update_workflow' workflow_data.workflow_id %}"  id="workflow-form">
+
+  {% csrf_token %}
+  <div class="workflow_details p-4 rounded bg-white">
+
+      <h3 class="text-primary mb-3"><i class="fas fa-tasks"></i> تعديل سير العمل</h3>
+
+      <div class="mb-3">
+        <label for="workflow_name" class="form-label fw-bold">اسم سير العمل</label>
+        <input type="text" 
+               class="form-control form-control-lg border-primary" 
+               id="workflow_name" 
+               name="workflow_name" 
+               value="{{ workflow_data.workflow_name|default:'بدون اسم' }}"
+               required>
+      </div>
+
+      <div class="mb-4">
+        <label for="description" class="form-label fw-bold">الوصف</label>
+        <textarea class="form-control border-primary" 
+                  id="description" 
+                  name="description" 
+                  rows="3"
+                  style="min-height: 100px">{{ workflow_data.workflow_description|default:'لايوجد وصف' }}</textarea>
+      </div>
+
+      <div class="form-check form-switch mb-3">
+        <input type="checkbox" 
+               class="form-check-input" 
+               id="workflow_active" 
+               name="workflow_active"
+               {% if workflow_data.is_active %} checked {% endif %}>
+        <label for="workflow_active" class="form-label fw-bold ms-2">نشط</label>
+      </div>
+
+      <div class="mb-3">
+        <label for="workflow_date" class="form-label fw-bold">تاريخ الإنشاء</label>
+        <input type="date" 
+               class="form-control form-control-lg border-primary" 
+               id="workflow_date" 
+               name="workflow_date" 
+               value="{{ workflow_data.create_date|date:'Y-m-d'|default:'' }}"
+               disabled>
+      </div>
+
+      <hr>
+      <h4 class="text-secondary"><i class="fas fa-project-diagram"></i> مسارات العمل</h4>
+
+    
+
+          <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr class="text-center">
+                <th style="width: 8%;"><i class="fas fa-id-badge"></i> المعرف</th>
+                <th style="width: 18%;"><i class="fas fa-road"></i> اسم المسار</th>
+                <th style="width: 18%;"><i class="fas fa-sitemap"></i> المسار الأب</th>
+                <th style="width: 18%;"><i class="fas fa-user-tie"></i> الموظف المسؤول</th>
+                <th style="width: 18%;"><i class="fas fa-building"></i> القسم</th>
+                <th style="width: 18%;"><i class="fas fa-calendar-alt"></i> تاريخ الإنشاء</th>
+                <th style="width: 18%;"><i class="fas fa-edit"></i> تاريخ التعديل</th>
+                <th style="width: 8%;"><i class="fas fa-sort"></i> الترتيب</th>
+            </tr>
+        </thead>
+                      <tbody id="edit-paths">
+              {% for path in paths %}
+              <tr class="text-center path-row">
+                  <td style="width: 8%;">
+                      {{ path.transaction_path_id }}
+                      <input type="hidden" 
+                            name="paths[{{ forloop.counter0 }}][transaction_path_id]" 
+                            value="{{ path.transaction_path_id }}">
+                  </td>
+                  <td style="width: 18%;">
+                      <input type="text" 
+                            class="form-control" 
+                            name="paths[{{ forloop.counter0 }}][step_name]" 
+                            value="{{ path.step_name }}">
+                  </td>
+                  <td style="width: 18%;">
+                      <select class="form-select form-select-lg" 
+                              name="paths[{{ forloop.counter0 }}][parent_id]">
+                          {% for p in paths %}
+                              <option value="{{ p.transaction_path_id }}" 
+                                      {% if p.transaction_path_id == p.transaction_path_id %}selected{% endif %}>
+                                  {{ p.step_name }}
+                              </option>
+                          {% endfor %}
+                      </select>
+        </td>
+        <td style="width: 18%;">
+
+          
+<select class="form-select form-select-lg" 
+        name="paths[{{ forloop.counter0 }}][employee_id]">
+    {% for employee in employees %}
+        <option value="{{ employee.employee_id }}" 
+                {% if employee.employee_id == path.employee_id %}selected{% endif %}>
+            {{ employee.employee_name }}
+        </option>
+    {% endfor %}
+</select>
+
+        </td>
+        <td style="width: 18%;">
+            <select class="form-select form-select-lg" 
+                    name="paths[{{ forloop.counter0 }}][dept_id]">
+                {% for dept in depts %}
+                    <option value="{{ dept.organization_structure_id }}" 
+                            {% if dept.organization_structure_id == path.organization_structure_id %}selected{% endif %}>
+                        {{ dept.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </td>
+        <td style="width: 18%;">
+            <input type="date" 
+                   class="form-control" 
+                   value="{{ path.create_date|date:'Y-m-d' }}" 
+                   disabled>
+        </td>
+        <td style="width: 18%;">
+            <input type="date" 
+                   class="form-control" 
+                   value="{{ path.update_date|date:'Y-m-d' }}" 
+                   disabled>
+        </td>
+        <td style="width: 8%;">
+            <input type="number" 
+                   class="form-control" 
+                   name="paths[{{ forloop.counter0 }}][sequence]" 
+                   value="{{ path.sequence }}">
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="9" class="text-center text-muted notExit">لا توجد بيانات متاحة</td>
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+</div>
+
+
+      <div class="d-flex justify-content-between">
+        <button type="button" id="addpath" class="btn btn-success">
+          <i class="fas fa-plus-circle"></i> إضافة مسار
+        </button>
+
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save"></i> تحديث سير العمل
+        </button>
+      </div>
+
+  </div>
+</form>
+
+<script>
+  
+  $(document).ready(function() {
+    // إضافة مسار جديد عند النقر على زر إضافة مسار
+    $('#addpath').off('click').on('click', function() {
+        let newRow = `
+    <tr class="text-center path-row" data-path-id="new_${$('.path-row').length + 1}">
+        <td>new_id</td>
+        <td>
+            <input type="text" 
+                   class="form-control" 
+                   name="paths[${$('.path-row').length}][step_name]" 
+                   placeholder="اسم المسار">
+        </td>
+        <td>
+            <select class="form-select" 
+                    name="paths[${$('.path-row').length}][parent_id]">
+                <option value="">اختر المسار الأب</option>
+                {% for path in paths %}
+                    <option value="{{ path.transaction_path_id }}">{{ path.step_name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td>
+            <select class="form-select" 
+                    name="paths[${$('.path-row').length}][employee_id]">
+                <option value="">اختر الموظف</option>
+                {% for employee in employees %}
+                    <option value="{{ employee.employee_id }}">{{ employee.employee_name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td>
+            <select class="form-select" 
+                    name="paths[${$('.path-row').length}][dept_id]">
+                <option value="">اختر القسم</option>
+                {% for dept in depts %}
+                    <option value="{{ dept.organization_structure_id }}">{{ dept.name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+        <td>
+            <input type="date" 
+                   class="form-control" 
+                   disabled>
+        </td>
+        <td>
+            <input type="date" 
+                   class="form-control" 
+                   disabled>
+        </td>
+        <td>
+            <input type="number" 
+                   class="form-control" 
+                   name="paths[${$('.path-row').length}][sequence]" 
+                   value="0">
+        </td>
+    </tr>
+`;
+        $('#edit-paths').append(newRow);
+        if ($('.path-row').length > 0) {
+            $('.notExit').hide();
+        }
+
+
+    
+    
+    });
+  });
+
+
+
+
+
+
+
+  
+</script>

@@ -1,0 +1,431 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'core/css/bootstrap-icons.css' %}">
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .filters-bar, .stats, .transaction-table, .quick-nav {
+        background-color: #fff;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    .filters-bar input, .filters-bar select {
+        margin-bottom: 10px;
+        padding: 8px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+        width: 100%;
+    }
+    .filters-bar .filter-group {
+        margin-bottom: 15px;
+    }
+    .filters-bar button {
+        margin-left: 10px;
+    }
+    .stats .card {
+        text-align: center;
+        padding: 15px;
+        border-radius: 10px;
+        color: #fff;
+        margin: 10px;
+    }
+    .stats-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    .transaction-table table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .transaction-table th, .transaction-table td {
+        border: 1px solid #ddd;
+        padding: 10px;
+        text-align: center;
+    }
+    .transaction-table th {
+        background-color: #f0f0f0;
+    }
+    .action-btn {
+        margin: 2px;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: #fff;
+    }
+    .quick-nav button {
+        margin: 5px;
+        padding: 8px 15px;
+        border: none;
+        border-radius: 5px;
+        background-color: #0d6efd;
+        color: white;
+        cursor: pointer;
+    }
+    .chart-container {
+        width: 100%;
+        margin-top: 20px;
+    }
+</style>
+
+<div class="container my-4">
+
+    <!-- Quick Navigation -->
+    <div class="quick-nav">
+        <button>المعاملات الجارية</button>
+        <button>المعاملات المكتملة</button>
+        <button>المعاملات المتأخرة</button>
+        <button id="archivedTransactionsBtn">المعاملات المؤرشفة</button>
+
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+        <h4>🔍 شريط الفلاتر</h4>
+        <div class="row">
+            <div class="col-md-3 filter-group">
+                <input type="text" id="searchInput" placeholder="اسم المعاملة  / الموظف">
+            </div>
+            <div class="col-md-3 filter-group">
+                <select id="departmentFilter" name="department">
+    <option value="">كل الإدارات</option>
+    {% for de in managements %}
+        <option value="{{ de.organization_structure_id  }}"> {{ de.name }}</option>
+    {% endfor %}
+</select>
+            </div>
+            <div class="col-md-3 filter-group"> 
+                <select id="sectionFilter" name="department">
+    <option value="">لقسم</option>
+    {% for dept in depts %}
+        <option value="{{ dept.organization_structure_id  }}"> {{ dept.name }}</option>
+    {% endfor %}
+</select>
+            
+            </div>
+            <div class="col-md-3 filter-group">
+                <select>
+                    <option>نوع المعاملة</option>
+                    <option>توريد</option>
+                    <option>طلب خدمة</option>
+                </select>
+            </div>
+            <div class="col-md-3 filter-group">
+                <select id="statusFilter" name="department">
+    <option value="">الحاله</option>
+    {% for stat in statuses %}
+        <option value="{{ stat.status_name  }}"> {{ stat.status_name }}</option>
+    {% endfor %}
+</select>
+            </div>
+            <div class="col-md-3 filter-group">
+                <select>
+                    <option>الموظف المسؤول</option>
+                    {% for emp in employees %}
+        <option value="{{ emp.employee_id  }}"> {{ emp.employee_name }}</option>
+    {% endfor %}
+    </select>
+            </div>
+            <div class="col-md-3 filter-group">
+                <input type="date" placeholder="تاريخ الإنشاء / التحديث">
+            </div>
+            {% comment %} <div class="col-md-3 filter-group">
+                <select name="status_filter" id="status_filter">
+                    <option>الكل</option>
+                    <option>نشطة</option>
+                    <option>مؤرشفة</option>
+                </select>
+            </div> {% endcomment %}
+            <div class="col-md-12 text-center">
+                {% comment %} <button class="btn btn-primary">بحث</button> {% endcomment %}
+                <button id="resetBtn" class="btn btn-secondary">إعادة تعيين</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="stats">
+        <h4>📊 الإحصائيات العامة</h4>
+        <div class="stats-container">
+            <div class="card bg-primary col-md-2">
+                <h5>إجمالي المعاملات</h5>
+                 {% for transaction in transactions %}
+                <p>الرئيسيه : {{ transaction.total_transactions }} </p>
+                 {% endfor %}
+            </div>
+            <div class="card bg-success col-md-2">
+                <h5>قيد التنفيذ</h5>
+                <p>{{ in_progress }}</p>
+                
+            </div>
+           
+            <div class="card bg-danger col-md-2">
+                <h5>مكتملة / مرفوضة</h5>
+                <p>{{ completed_or_rejected }}</p>
+            </div>
+            <div class="card bg-secondary col-md-2">
+                <h5>عدد المعاملات لكل قسم</h5>
+                <p>حسب الجدول</p>
+            </div>
+        </div>
+
+        <!-- Chart Placeholder -->
+        <div class="chart-container text-center">
+            <img src="{% static 'core/images/chart-placeholder.png' %}" alt="الرسم البياني" style="max-width: 400px;">
+        </div>
+    </div>
+
+    <!-- Transactions Table -->
+    <div class="transaction-table">
+        <h4>📋 جدول المعاملات</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>رقم</th>
+                    <th>اسم المعاملة</th>
+                    {% comment %} <th>اسم العميل</th> {% endcomment %}
+                    <th>الموظف المسؤول</th>
+                    <th>الحالة الحالية</th>
+                    <th id="dateHeader">تاريخ الإنشاء</th>
+                    <th id="notesHeader" style="display: none;">الملاحظات</th>
+                    
+                    <th>الخيارات</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+    {% for transaction in transactions %}
+    <tr data-status="{{ transaction.current_status }}"
+    data-department-id="{{ transaction.department_id }}" 
+    data-section-id="{{ transaction.section_id }}">
+        <td>{{ transaction.transaction_id }}</td>
+        <td>{{ transaction.transaction_name }}</td>
+        {% comment %} <td>{{ transaction.client_name }}</td> {% endcomment %}
+        <td>{{ transaction.employee_name }}</td>
+        <td>{{ transaction.current_status }}</td>
+        <td>{{ transaction.created_at }}</td>
+        
+        <td>
+            {% comment %} <button class="action-btn btn-success">عرض التفاصيل</button> {% endcomment %}
+            <button class="action-btn btn-primary view-path-btn" data-transaction-id="{{ transaction.transaction_id }}">عرض المسار</button>
+
+            {% comment %} <button class="action-btn btn-warning">عرض المرفقات</button>
+            <button class="action-btn btn-info">عرض الملاحظات</button> {% endcomment %}
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+
+
+        </table>
+    </div>
+
+    <!-- Transaction Path Modal -->
+<div class="modal fade" id="transactionPathModal" tabindex="-1" aria-labelledby="transactionPathModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="transactionPathModalLabel">مسار المعاملة</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+      </div>
+      <div class="modal-body">
+        <table class="table table-bordered text-center">
+          <thead class="table-primary">
+            <tr>
+              <th>رقم الخطوة</th>
+              <th>اسم الخطوة</th>
+              <th>الحالة</th>
+              <th>الموظف</th>
+              <th>القسم</th>
+              <th>الحدث</th>
+              <th>التاريخ</th>
+              <th>الملاحظات</th>
+              
+            </tr>
+          </thead>
+          <tbody id="transactionPathTableBody">
+            <!-- سيتم تعبئة البيانات هنا -->
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // عناصر الفلترة
+    const statusFilter = document.getElementById('statusFilter');
+    const searchInput = document.getElementById('searchInput');
+    const tableBody = document.querySelector('.transaction-table tbody');
+
+    const departmentFilter = document.getElementById('departmentFilter');
+    const sectionFilter = document.getElementById('sectionFilter');
+    
+    function getCurrentRows() {
+        return document.querySelectorAll('.transaction-table tbody tr');
+    }
+
+    // تحديث الإحصائيات
+    function updateStats() {
+        const visibleRows = Array.from(getCurrentRows()).filter(row => row.style.display !== 'none');
+
+        const total = visibleRows.length;
+        let inProgress = 0;
+        let completedOrRejected = 0;
+
+        visibleRows.forEach(row => {
+            const status = row.getAttribute('data-status')?.trim() || '';
+            if (['جديد', 'قيد المعالجة', 'بانتظار مرفقات', 'محالة إلى قسم آخر', 'بانتظار الموافقة'].includes(status)) {
+                inProgress++;
+            } else if (['تمت المعالجة', 'مرفوضة', 'مغلقة'].includes(status)) {
+                completedOrRejected++;
+            }
+        });
+
+        // تحديث الإحصائيات في الصفحة
+        document.querySelector('.bg-primary p').textContent = total;
+        document.querySelector('.bg-success p').textContent = inProgress;
+        document.querySelector('.bg-danger p').textContent = completedOrRejected;
+    }
+
+    // فلترة الجدول
+    function filterTable() {
+        const selectedStatus = statusFilter.value.trim().toLowerCase();
+        const searchText = searchInput.value.trim().toLowerCase();
+        const selectedDepartment = departmentFilter.value;
+        const selectedSection = sectionFilter.value;
+
+        getCurrentRows().forEach(row => {
+        const rowStatus = row.getAttribute('data-status')?.toLowerCase() || '';
+        const rowText = row.textContent.trim().toLowerCase();
+        const rowDepartment = row.getAttribute('data-department-id') || '';
+        const rowSection = row.getAttribute('data-section-id') || '';
+
+        const statusMatch = selectedStatus === '' || rowStatus == selectedStatus;
+        const textMatch = searchText === '' || rowText.includes(searchText);
+        const departmentMatch = selectedDepartment === '' || rowDepartment == selectedDepartment;
+        const sectionMatch = selectedSection === '' || rowSection == selectedSection;
+
+        row.style.display = (statusMatch && textMatch && departmentMatch && sectionMatch) ? '' : 'none';
+    });
+
+    updateStats();
+}
+
+    // ربط الفلاتر بالأحداث
+    statusFilter.addEventListener('change', filterTable);
+    searchInput.addEventListener('keyup', filterTable);
+
+    // ربط الفلاتر الجديدة بالأحداث
+departmentFilter.addEventListener('change', filterTable);
+sectionFilter.addEventListener('change', filterTable);
+
+    // عرض مسار المعاملة عند الضغط
+    document.querySelectorAll('.view-path-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const transactionId = this.getAttribute('data-transaction-id');
+
+            fetch(`/inquiries/get-transaction-path/${transactionId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const pathBody = document.getElementById('transactionPathTableBody');
+                        pathBody.innerHTML = '';
+
+                        data.path.forEach(step => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${step.step_number}</td>
+                                <td>${step.step_name}</td>
+                                <td>${step.status_name || 'لم يتم التنفيذ بعد'}</td>
+                                <td>${step.employee_name || 'غير محدد'}</td>
+                                <td>${step.department_name || 'غير محدد'}</td>
+                                <td>${step.event_description || 'لا يوجد'}</td>
+                                <td>${step.event_date || 'لا يوجد'}</td>
+                                <td>${step.note_content || 'لا يوجد'}</td>
+                            `;
+                            pathBody.appendChild(row);
+                        });
+
+                        new bootstrap.Modal(document.getElementById('transactionPathModal')).show();
+                    } else {
+                        alert('تعذر جلب مسار المعاملة.');
+                    }
+                });
+        });
+    });
+
+    // زر المعاملات المؤرشفة
+    document.getElementById('archivedTransactionsBtn').addEventListener('click', function () {
+        fetch('/inquiries/get-archived-transactions/')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    tableBody.innerHTML = '';
+
+                    // ✅ إظهار عمود الملاحظات عند عرض المؤرشفة
+                    document.getElementById('notesHeader').style.display = '';
+
+                    data.archived.forEach(trx => {
+                        const row = document.createElement('tr');
+                        row.setAttribute('data-status', trx.status || '');
+                        row.innerHTML = `
+                            <td>${trx.id}</td>
+                            <td>${trx.transaction_name}</td>
+                            <td>${trx.employee_name}</td>
+                            <td>${trx.status}</td>
+                            <td>${trx.created_at}</td>
+                            <td>${trx.note || '—'}</td>
+                            <td><span class="text-muted">لا توجد عمليات</span></td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+
+                    // ⬅️ هنا نغير اسم العمود
+                    document.getElementById('dateHeader').textContent = 'تاريخ الأرشفة';
+
+                    updateStats();
+                } else {
+                    alert('حدث خطأ أثناء جلب المعاملات المؤرشفة.');
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                alert('فشل في الاتصال بالخادم.');
+            });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+    window.location.reload();
+});
+
+
+    // تحديث الإحصائيات عند التحميل الأولي
+    updateStats();
+});
+</script>
+
+
+
+
+
+
+{% endblock %}

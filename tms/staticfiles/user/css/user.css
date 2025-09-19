@@ -1,0 +1,367 @@
+
+
+/* التصميم العام */
+.users-management-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    direction: rtl;
+}
+
+/* رأس الصفحة */
+.users-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 15px 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-content h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.header-icon {
+    font-size: 28px;
+    color: #4e73df;
+}
+
+.btn-create-user {
+    background-color: #4e73df;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-create-user:hover {
+    background-color: #3a5ccc;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(78, 115, 223, 0.3);
+}
+
+/* قسم البحث والفلترة */
+.search-filter-section {
+    margin-bottom: 25px;
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+}
+
+.search-input {
+    padding-right: 15px;
+    padding-left: 40px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    transition: all 0.3s;
+}
+
+.search-input:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-label {
+    font-size: 14px;
+    color: #6c757d;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.filter-select {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    transition: all 0.3s;
+}
+
+.filter-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.btn-reset {
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    color: #6c757d;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.btn-reset:hover {
+    background-color: #e9ecef;
+    color: #4e73df;
+}
+
+/* جدول المستخدمين */
+.users-table-section {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+}
+
+.table-header {
+    background-color: #f8f9fc;
+    color: #4e73df;
+    border-bottom: 2px solid #e3e6f0;
+}
+
+.table-header th {
+    font-weight: 600;
+    padding: 15px;
+}
+
+.user-row td {
+    padding: 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.user-row:hover {
+    background-color: #f8f9fc;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-icon {
+    font-size: 22px;
+    color: #4e73df;
+    background-color: #e8f0fe;
+    padding: 10px;
+    border-radius: 50%;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-details small {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.badge {
+    padding: 6px 10px;
+    font-weight: 500;
+    border-radius: 8px;
+}
+
+.bg-role {
+    background-color: #e8f0fe;
+    color: #4e73df;
+}
+
+.actions-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-edit-user, .btn-delete-user, .btn-reset-password {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.btn-edit-user {
+    background-color: #f6c23e;
+    color: white;
+}
+
+.btn-edit-user:hover {
+    background-color: #dda20a;
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-delete-user {
+    background-color: #e74a3b;
+    color: white;
+}
+
+.btn-delete-user:hover {
+    background-color: #c03526;
+    color: white;
+    transform: scale(1.1);
+}
+
+.btn-reset-password {
+    background-color: #36b9cc;
+    color: white;
+}
+
+.btn-reset-password:hover {
+    background-color: #2a96a5;
+    color: white;
+    transform: scale(1.1);
+}
+
+/* حالة الجدول الفارغ */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 0;
+}
+
+.empty-icon {
+    font-size: 50px;
+    color: #dddfeb;
+    margin-bottom: 15px;
+}
+
+.empty-text {
+    color: #b7b9cc;
+    margin-bottom: 20px;
+}
+
+/* تذييل الجدول */
+.users-footer {
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.showing-entries {
+    color: #6c757d;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.showing-entries span {
+    font-weight: 600;
+    color: #4e73df;
+    margin: 0 5px;
+}
+
+.pagination .page-item .page-link {
+    color: #4e73df;
+    border: 1px solid #ddd;
+    margin-right: 5px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #4e73df;
+    border-color: #4e73df;
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #b7b9cc;
+}
+
+.pagination .page-item .page-link:hover {
+    background-color: #f8f9fc;
+    border-color: #ddd;
+}
+
+/* مودال إضافة/تعديل مستخدم */
+.modal-header {
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.modal-title {
+    color: #4e73df;
+    font-weight: 600;
+}
+
+.modal-footer {
+    border-top: 1px solid #e3e6f0;
+}
+
+/* تأثيرات الحركة */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.user-row {
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* التجاوب مع أحجام الشاشات */
+@media (max-width: 768px) {
+    .users-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .search-filter-section .col-md-5,
+    .search-filter-section .col-md-3 {
+        margin-bottom: 15px;
+    }
+    
+    .actions-buttons {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .user-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .user-icon {
+        display: none;
+    }
+}

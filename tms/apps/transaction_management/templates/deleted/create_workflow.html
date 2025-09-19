@@ -1,0 +1,53 @@
+{% comment %} <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء سير عمل جديد</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+    
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mt-5">إنشاء سير عمل جديد</h1>
+
+     <!-- عرض رسائل النجاح -->
+     {% if messages %}
+     <div class="mt-3">
+         {% for message in messages %}
+             <div class="alert alert-{{ message.tags }}">
+                 {{ message }}
+             </div>
+         {% endfor %}
+     </div>
+ {% endif %}
+
+        <form method="post" class="mt-3">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ form.transaction_id.label_tag }}
+                {{ form.transaction_id }}
+            </div>
+            <div class="form-group">
+                {{ form.transaction_status_id.label_tag }}
+                {{ form.transaction_status_id }}
+            </div>
+            <div class="form-group">
+                {{ form.workflow_name.label_tag }}
+                {{ form.workflow_name }}
+            </div>
+            <div class="form-group">
+                {{ form.workflow_description.label_tag }}
+                {{ form.workflow_description }}
+            </div>
+            <div class="form-group form-check">
+                {{ form.is_active }}
+                {{ form.is_active.label_tag }}
+            </div>
+            <button type="submit" class="btn btn-primary">حفظ</button>
+        </form>
+    </div>
+</body>
+</html> {% endcomment %}

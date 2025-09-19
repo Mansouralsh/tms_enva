@@ -1,0 +1,235 @@
+{% load custom_filters %}
+{% load static %}
+{% load widget_tweaks %}
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>تحديث المعاملة</title>
+
+<link rel="stylesheet" href="{% static 'core/css/bootstrap-icons.css' %}">
+<link rel="stylesheet" href="{% static 'core/css/bootstrap.min.css' %}">
+    <style>
+
+    </style>
+</head>
+<body>
+<div class="transaction-details container my-4">
+    <form action="{% url 'update_transaction' transaction_data.transaction_id %}" id="editTransactionForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <!-- بيانات المعاملة الأساسية -->
+        <div class="mb-4">
+            <label for="transaction_name" class="form-label fw-bold">اسم المعاملة</label>
+            <input type="text" 
+                   class="form-control form-control-lg" 
+                   id="transaction_name" 
+                   name="transaction_name" 
+                   value="{{ transaction_data.transaction_name|default:'بدون اسم' }}"
+                   required>
+            <div class="invalid-feedback">يرجى إدخال اسم المعاملة</div>
+        </div>
+
+        <div class="mb-4">
+            <label for="description" class="form-label fw-bold">الوصف</label>
+            <textarea class="form-control" 
+                      id="description" 
+                      name="description" 
+                      rows="3"
+                      style="min-height: 100px">{{ transaction_data.description|default:'لايوجد وصف' }}</textarea>
+        </div>
+
+        <div class="mb-4">
+            <label for="workflow_name" class="form-label fw-bold">سير العمل المرتبط</label>
+            <select class="form-select" id="workflow_name" name="workflow_id">
+                {% for wf in all_workflows %}
+                    <option value="{{ wf.workflow_id }}" 
+                            {% if wf.workflow_id == transaction_data.workflow_id %}selected{% endif %}>
+                        {{ wf.workflow_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+
+            <!-- قسم المرفقات -->
+        <div class="attachments-section mt-5">
+            <h5 class="mb-3 text-muted">
+                <i class="fas fa-paperclip me-2"></i>المرفقات
+            </h5>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr class="text-center">
+                                <th style="width: 40%;">اسم الملف</th>
+                                <th style="width: 20%;">نوع الملف</th>
+                                <th style="width: 20%;">الحجم</th>
+                                <th style="width: 20%;">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attachment in transaction_attachments %}
+                                <tr>
+                                    <td>{{attachment.file.url|cut:"attachments/" }}</td>
+                                    <td>{{attachment.file_type}}</td>
+                                    <td>{{ attachment.file_size|filesizeformat }}</td>
+                                    <td class="text-center">
+                                                                      <button type="button" 
+                                        class="btn btn-warning btn-sm preview-btn"
+                                        data-url="{{ attachment.file.url }}"
+                                        data-type="{{ attachment.file_type }}">
+                                    <i class="fas fa-eye"></i> عرض
+                                </button>
+                                
+                                        <a href="{{ attachment.file.url }}" class="btn btn-info btn-sm" target="_blank">
+                                            <i class="fas fa-download"></i> تحميل
+                                        </a>
+                                        <button type="button" class="btn btn-danger btn-sm delete-attachment" data-id="{{ attachment.id }}">
+                                            <i class="fas fa-trash"></i> حذف
+                                        </button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+          
+
+
+                      <div class="card-body">
+                                  <div class="dropzone rounded-3 p-4 text-center mb-3" id="attachmentDropzone">
+                                      <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                                      <p class="text-muted mb-2">اسحب الملفات هنا أو انقر للتحميل</p>
+                                      {{attachment_form.file}}
+
+                                  
+                                      <small class="text-muted">الحد الأقصى 25MB لكل ملف</small>
+                                  </div>
+                                  
+                                  <div class="attachments-preview" id="attachmentsPreview"></div>
+                              </div>
+                              <!-- الحقول الديناميكية -->
+                              {{ dynamic_field_forms.management_form }}
+                              <div class="dynamic-fields-section">
+                                  <h5 class="mb-4 text-muted">
+                                      <i class="fas fa-cogs me-2"></i>الحقول المخصصة
+                                  </h5>
+
+              <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr class="text-center">
+                <th>اسم الحقل</th>
+                <th>نوع الحقل</th>
+                <th>إلزامي</th>
+                <th>طول الحقل</th>
+                <th>القيمة الافتراضية</th>
+                <th class="conditional-field">الامتدادات</th>
+                <th class="conditional-field">خيارات</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody id="edit-dynamic-fields">
+            {% for form in dynamic_field_forms %}
+                <tr class="dynamic-field-row">
+                    <td>{% render_field form.field_name class="form-control" %}</td>
+                    <td>{% render_field form.field_type class="form-select" %}</td>
+                    <td class="text-center">
+                        <div class="form-check form-switch d-flex justify-content-center">
+                            {% render_field form.required class="form-check-input" %}
+                        </div>
+                    </td>
+                    <td>{% render_field form.max_length class="form-control" %}</td>
+                    <td>{% render_field form.default_value class="form-control" %}</td>
+                    
+                    <!-- خيارات إضافية إذا كان نوع الحقل يتطلبها -->
+                    <td class="conditional-field">
+                        {% if form.field_type.value in "select,radio,checkbox" %}
+                            {% render_field form.options class="form-control" placeholder="مثال: خيار1, خيار2" %}
+                        {% endif %}
+                    </td>
+                    
+                    <!-- امتدادات الملفات في حالة كان الحقل من نوع ملف -->
+                  <!-- الخطأ: if form.field_type.value in "select,radio,checkbox" -->
+              <td class="conditional-field">
+                    {# استخدام قائمة صحيحة من الأنواع #}
+                    {% if form.field_type.value in 'dropdown,radio,checkbox' %}
+                        {% render_field form.options class="form-control" placeholder="مثال: خيار1, خيار2" %}
+                    {% endif %}
+                </td>
+
+                    <!-- زر حذف الحقل -->
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm remove-field">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr id="empty-fields-message">
+                    <td colspan="8" class="text-center text-muted">لا توجد حقول مضافة</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+        <button type="button" id="add-field-btn" class="btn btn-success">
+    <i class="fas fa-plus-circle"></i> إضافة حقل
+</button>
+
+        </div>
+
+        
+
+        <!-- أزرار التحكم -->
+        <div class="d-flex justify-content-between mt-5">
+            <a href="" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> رجوع
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> حفظ التعديلات
+            </button>
+        </div>
+    </form>
+</div>
+
+
+<template id="empty-form-template">
+    <tr class="dynamic-field-row">
+        <td>{% render_field dynamic_field_forms.empty_form.field_name class+="form-control" %}</td>
+        <td>{% render_field dynamic_field_forms.empty_form.field_type class+="form-select" %}</td>
+        <td class="text-center">
+            <div class="form-check form-switch">
+                {% render_field dynamic_field_forms.empty_form.required class+="form-check-input" %}
+            </div>
+        </td>
+        <td>{% render_field dynamic_field_forms.empty_form.max_length class+="form-control" %}</td>
+        <td>{% render_field dynamic_field_forms.empty_form.default_value class+="form-control" %}</td>
+        <td>
+            <button type="button" class="btn btn-danger btn-sm remove-field">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+
+
+<!-- نافذة العرض المباشر -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="previewTitle"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center" id="previewContent">
+                جاري تحميل الملف...
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+

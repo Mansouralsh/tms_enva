@@ -1,0 +1,33 @@
+<ul>
+    {% for structure in structures %}
+        {% if structure.parent == parent %}
+            <li>
+                <span class="tree-node d-flex align-items-center justify-content-between" data-id="{{ structure.organization_structure_id }}" data-name="{{ structure.name }}">
+                    <span>
+                        <i class="fas fa-folder"></i> {{ structure.name }}
+                    </span>
+                    <span class="actions d-none">
+                        <button class="btn btn-sm btn-warning edit-structure" data-bs-toggle="modal" data-bs-target="#editStructureModal" data-id="{{ structure.organization_structure_id }}" data-name="{{ structure.name }}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-structure" data-bs-toggle="modal" data-bs-target="#deleteStructureModal" data-id="{{ structure.organization_structure_id }}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="btn btn-sm btn-success add-structure"
+        data-bs-toggle="modal"
+        data-bs-target="#addStructureModal"
+        data-id="{{ structure.organization_structure_id }}"
+        data-name="{{ structure.name }}">
+    <i class="fas fa-plus"></i>
+</button>
+
+                        
+                        
+                        
+                    </span>
+                </span>
+                {% include "permissions/tree_recursive.html" with parent=structure structures=structures %}
+            </li>
+        {% endif %}
+    {% endfor %}
+</ul>

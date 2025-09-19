@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}الصفحة الرئيسية{% endblock %}
+{% block content %}
+<link rel="icon" href="data:,">
+{% load static %}
+<link rel="stylesheet" type="text/css" href="{% static 'core/css/style.css' %}">
+
+
+</head>
+
+<body>
+
+    {% if messages %}
+    <div id="messages-container">
+        {% for message in messages %}
+            <div class="alert {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<style>
+    #messages-container {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 9999;
+    }
+    
+    .alert {
+        padding: 10px 15px;
+        margin: 5px;
+        border-radius: 5px;
+        font-weight: bold;
+        color: white;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .alert.error { background-color: #f44336; }  /* أحمر */
+    .alert.success { background-color: #4CAF50; } /* أخضر */
+</style>
+<script>
+    // 🟢 إخفاء الرسائل بعد 3 ثوانٍ
+    setTimeout(function() {
+        let messages = document.getElementById("messages-container");
+        if (messages) {
+            messages.style.display = "none";
+        }
+    }, 3000);
+</script>
+
+
+  <h2 class="text-center mb-4">📊 لوحة التقارير الإدارية</h2>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-3 bg-white">
+                <h5 class="text-primary">عدد المعاملات</h5>
+                <p class="fs-4">235</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-3 bg-white">
+                <h5 class="text-success">نسبة المعاملات الناجحة</h5>
+                <p class="fs-4">92%</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-3 bg-white">
+                <h5 class="text-danger">عدد الشكاوى</h5>
+                <p class="fs-4">8</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card p-3 bg-white">
+                <h5 class="text-info">متوسط زمن الإنجاز</h5>
+                <p class="fs-4">3.2 يوم</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 text-center">
+        <a href="#" class="btn btn-outline-primary">عرض تقرير تفصيلي</a>
+    </div>
+
+
+
+  <div class="main-content">
+    
+
+
+
+{% comment %} 
+  {% include 'organazational_stractures/organizational_structure_management.html' %}
+  {% include 'permissions/manage_permissions.html' %}
+  {% include "transactions_list.html" %}
+  {% include 'workflow/workflow_managment.html' %}
+  {% include 'detailsModal.html' %}
+
+  {% include 'users/user_management.html' %} {% endcomment %}
+
+  {% comment %} {% include 'workflow/workflow_managment.html' %} {% endcomment %}
+  </div>
+
+
+
+
+
+
+
+
+
+  <script>
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var alertMessage = document.getElementById("alert-message");
+
+        if (alertMessage) {
+            setTimeout(function() {
+                alertMessage.style.display = "none";
+            }, 5000); 
+        }
+    });
+
+
+
+
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+      return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileToggle = document.querySelector('.sb-mobile-toggle');
+      const sidebar = document.querySelector('.sidebar.sb-collapsible-section');
+      const mobileClose = document.querySelector('.sb-mobile-close');
+      
+      mobileToggle.addEventListener('click', function() {
+        sidebar.classList.add('active');
+      });
+      
+      mobileClose.addEventListener('click', function() {
+        sidebar.classList.remove('active');
+      });
+    });
+
+    
+    document.addEventListener("DOMContentLoaded", function() {
+      {% for message in messages %}
+          Swal.fire({
+              title: "إشعار",
+              text: "{{ message|escapejs }}",
+              icon: "{% if message.tags == 'success' %}success{% else %}error{% endif %}",
+              confirmButtonText: "حسنًا"
+          });
+      {% endfor %}
+  });
+
+
+
+
+
+
+  {% comment %} $(document).ready(function() {
+    $('#detailsModal').on('show.bs.modal', function (event) {
+        const button = $(event.relatedTarget);
+        const transactionId = button.data('id');
+        const workflowId = button.data('workflow-id');
+        const employeeId = button.data('employee-id'); 
+        const modal = $(this);
+        
+        
+        modal.find('.modal-body').empty();
+        if (transactionId && !workflowId) {
+            modal.find('.modal-body').html('<div class="loading-spinner">جاري التحميل...</div>');
+            $.ajax({
+                url: `/transaction_management/get-transaction/${transactionId}/`,
+                type: 'GET',
+                success: function(response) {
+                    modal.find('.modal-body').html(response);
+                },
+                error: function(xhr) {
+                    const errorMsg = `
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <strong>خطأ!</strong> فشل تحميل بيانات المعاملة (${xhr.status})
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    `;
+                    modal.find('.modal-body').html(errorMsg);
+                }
+            });
+        }
+        else if (workflowId && !transactionId) {
+            modal.find('.modal-body').html('<div class="loading-spinner">جاري التحميل...</div>');
+            $.ajax({
+                url: `/transaction_management/get-workflow/${workflowId}/`,
+                type: 'GET',
+                success: function(response) {
+                    modal.find('.modal-body').html(response);
+                },
+                error: function(xhr) {
+                    const errorMsg = `
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <strong>خطأ!</strong> فشل تحميل بيانات سير العمل (${xhr.status})
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    
+                        `;
+
+                    modal.find('.modal-body').html(errorMsg);
+                }
+            });
+        }
+
+          else if (employeeId && !workflowId && !transactionId) {
+            modal.find('.modal-body').html('<div class="loading-spinner">جاري التحميل...</div>');
+            $.ajax({
+                url: `/employee/employee-transaction/${employeeId}/`,
+                type: 'GET',
+                success: function(response) {
+                    modal.find('.modal-body').html(response);
+                },
+                error: function(xhr) {
+                    const errorMsg = `
+                        <div class="alert alert-danger alert-dismissible fade show">
+                            <strong>خطأ!</strong> فشل تحميل بيانات سير العمل (${xhr.status})
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    
+                        `;
+
+                    modal.find('.modal-body').html(errorMsg);
+                }
+            });
+        }
+    });
+
+
+
+  }); {% endcomment %}
+
+
+
+
+
+  
+  </script>
+
+
+</body>
+</html>
+{% endblock %}

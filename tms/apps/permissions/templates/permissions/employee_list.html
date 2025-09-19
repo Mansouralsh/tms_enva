@@ -1,0 +1,12 @@
+{% if employees %}
+    <ul class="list-group">
+        {% for emp in employees %}
+            <li class="list-group-item">
+                <strong>{{ emp.employee_name }}</strong><br>
+                <small>{{ emp.employee_email }}</small>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="text-muted">لا يوجد موظفون في هذا القسم أو الأقسام التابعة له.</p>
+{% endif %}

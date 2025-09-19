@@ -1,0 +1,108 @@
+
+
+
+    <style>
+        
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+        }
+
+        .message-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            position: relative; /* إضافة هذه السمة */
+            
+        }
+
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn.forward {
+            background: #28a745;
+        }
+
+        .message-content {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+        }
+ 
+    </style>
+    
+</head>
+<body>
+
+<div class="container">
+    <div class="message-header">
+        {% if folder == "inbox" %}
+           <h3>📩 من: {{ message.sender.employee_name }}</h3>
+        {% elif folder == "sent" %}
+            <h3>📤 إلى: {{ message.recipient.employee_name }}</h3>
+        {% endif %}
+        <!-- <h3>📩 من: {{ message.sender.employee_name }}</h3> -->
+        <div class="action-buttons">
+
+            <button class="btn btn-sm btn-primary reply-btn" 
+        data-recipient="{{ message.sender.employee_id }}" 
+        data-subject="رد: {{ message.subject }}"
+        data-reply="{{ message.id }}"
+        data-bs-toggle="modal" 
+        data-bs-target="#newMessageModal">
+    <i class="fa-solid fa-reply"></i> رد
+</button>
+
+            
+
+            <!-- <button class="btn reply">↩️ رد</button> -->
+           
+
+
+            <button class="btn forward">🔄 إعادة توجيه</button>
+            <button class="btn down-arrow" >⬇️</button>
+
+
+
+            
+
+             
+            
+             
+        </div>
+    </div>
+
+    <div class="message-content">
+        <h4>📌 {{ message.subject }}</h4>
+        <p>{{ message.body }}</p>
+        <small style="color: #888;">📅 {{ message.timestamp|date:"Y-m-d H:i" }}</small>
+    </div>
+</div>
+
+
+    
+</body>

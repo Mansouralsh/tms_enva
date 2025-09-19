@@ -1,0 +1,169 @@
+
+
+body {
+    font-family: 'Tajawal', sans-serif;
+    background-color: #f4f4f9;
+    color: #333;
+}
+
+
+header {
+background: linear-gradient(45deg, #2a5f85, #3a87b1);
+color: white;
+padding: 2px 0;
+text-align: center;
+font-size: 1.8rem;
+font-weight: bold;
+box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+border-radius: 8px;
+}
+
+
+h2.text-center {
+    color: #ebf2f3;
+    margin-top: 20px;
+    font-size: 2em;
+    font-weight: bold;
+}
+
+.tree-container {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-top: 20px;
+}
+
+.tree {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.tree-node {
+    padding: 10px;
+    margin: 5px 0;
+    background: #f9f9f9;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.tree-node:hover {
+    background: #e0e0e0;
+    transform: translateX(5px);
+}
+
+.tree-node i {
+    margin-right: 10px;
+    color: #2a5f85;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+}
+
+.actions button {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.actions button.btn-warning {
+    background: #ffc107;
+    color: white;
+}
+
+.actions button.btn-warning:hover {
+    background: #e0a800;
+}
+
+.actions button.btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.actions button.btn-danger:hover {
+    background: #c82333;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #2a5f85, #3a87b1);
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, #3a87b1, #2a5f85);
+}
+
+.modal-content {
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    background: linear-gradient(45deg, #2a5f85, #3a87b1);
+    color: white;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.modal-title {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.form-control, .form-select {
+    border-radius: 5px;
+    border: 1px solid #ddd;
+    padding: 10px;
+    margin-bottom: 15px;
+    width: 100%;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #2a5f85;
+    box-shadow: 0 0 5px rgba(42, 95, 133, 0.5);
+}
+
+.btn-success {
+    background: #28a745;
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+
+.btn-danger {
+    background: #dc3545;
+    border: none;
+    padding: 10px 20px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+}

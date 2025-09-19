@@ -1,0 +1,20 @@
+<div class="modal fade" id="createTransactionStatusModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h5 class="modal-title"><i class="fas fa-tasks"></i> إنشاء حالة معاملة جديدة</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+              <form method="post" action="{% url 'create_transaction_status' %}">
+                  {% csrf_token %}
+                  {{ transaction_status_form.as_p }}
+                  <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                      <button type="submit" class="btn btn-custom">حفظ</button>
+                  </div>
+              </form>
+          </div>
+      </div>
+  </div>
+</div>

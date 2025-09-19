@@ -1,0 +1,538 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% load static %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<link rel="stylesheet" href="{% static 'css/roles.css' %}">
+
+<div class="roles-management-container">
+    <!-- رأس الصفحة -->
+    <div class="roles-header">
+        <div class="header-content">
+            <i class="fas fa-user-tag header-icon"></i>
+            <h1>إدارة الأدوار والصلاحيات</h1>
+        </div>
+        <a href="#" class="btn btn-create-role" onclick="openCreateModal()">
+            <i class="fas fa-plus-circle"></i> إنشاء دور جديد
+        </a>
+    </div>
+
+    <!-- فلترة البحث -->
+    <div class="search-filter-section">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="search-box">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="form-control search-input" placeholder="ابحث عن دور...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select filter-select">
+                    <option selected>فرز حسب</option>
+                    <option>الأحدث</option>
+                    <option>الأقدم</option>
+                    <option>الأبجدي (أ-ي)</option>
+                    <option>الأبجدي (ي-أ)</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select filter-select">
+                    <option selected>عرض الكل</option>
+                    <option>الأدوار النشطة</option>
+                    <option>الأدوار المؤرشفة</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول الأدوار -->
+    <div class="roles-table-section">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-header">
+                    <tr>
+                        <th width="30%">اسم الدور</th>
+                        <th width="20%">تاريخ الإنشاء</th>
+                        <th width="20%">آخر تحديث</th>
+                        <th width="15%">عدد المستخدمين</th>
+                        <th width="15%">الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                    <tr class="role-row">
+                        <td>
+                            <div class="role-info">
+                                <i class="fas fa-user-shield role-icon"></i>
+                                <div class="role-details">
+                                    <strong>{{ role.role_name }}</strong>
+                                    <small class="text-muted">ID: {{ role.role_id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>12 نوفمبر 2024</td>
+                        <td>12 نوفمبر 2024</td>
+                        <td>
+                            <span class="badge bg-primary rounded-pill">25</span>
+                        </td>
+                        <td>
+                            <div class="actions-buttons">
+                                <button class="btn btn-sm btn-edit" title="تعديل" onclick="openEditModal('{{ role.id }}', '{{ role.role_name }}')">
+                                    <i class="fas fa-pencil-alt"></i>
+                                </button>
+                                <button class="btn btn-sm btn-delete" title="حذف">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                                <button class="btn btn-sm btn-permissions" title="إدارة الصلاحيات">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <div class="empty-state">
+                                <i class="fas fa-user-slash empty-icon"></i>
+                                <p class="empty-text">لا توجد أدوار متاحة</p>
+                                <a href="{% url 'manage_permissions' %}" class="btn btn-create-sm">
+                                    <i class="fas fa-plus"></i> إنشاء دور جديد
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- التذييل -->
+    <div class="roles-footer">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="showing-entries">
+                    عرض <span>1</span> إلى <span>5</span> من <span>25</span> مدخلات
+                </div>
+            </div>
+            <div class="col-md-6">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-end">
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" tabindex="-1">السابق</a>
+                        </li>
+                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                        <li class="page-item">
+                            <a class="page-link" href="#">التالي</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+    {% comment %} //جديد {% endcomment %}
+    <!-- Modal (نافذة منبثقة) -->
+<div class="modal fade" id="roleModal" tabindex="-1" aria-labelledby="roleModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="roleForm">
+          {% csrf_token %}
+          <div class="modal-header">
+            <h5 class="modal-title" id="roleModalLabel">إنشاء دور</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" name="role_id" id="role_id">
+            <div class="mb-3">
+              <label for="role_name" class="form-label">اسم الدور</label>
+              <input type="text" class="form-control" id="role_name" name="role_name" required>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">حفظ</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<style>
+/* التصميم العام */
+.roles-management-container {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding: 20px;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    direction: rtl;
+}
+
+/* رأس الصفحة */
+.roles-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 15px 20px;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.header-content h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.header-icon {
+    font-size: 28px;
+    color: #4e73df;
+}
+
+.btn-create-role {
+    background-color: #4e73df;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-create-role:hover {
+    background-color: #3a5ccc;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(78, 115, 223, 0.3);
+}
+
+/* قسم البحث والفلترة */
+.search-filter-section {
+    margin-bottom: 25px;
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+}
+
+.search-input {
+    padding-right: 15px;
+    padding-left: 40px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    transition: all 0.3s;
+}
+
+.search-input:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.filter-select {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    transition: all 0.3s;
+}
+
+.filter-select:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+/* جدول الأدوار */
+.roles-table-section {
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    margin-bottom: 20px;
+}
+
+.table-header {
+    background-color: #f8f9fc;
+    color: #4e73df;
+    border-bottom: 2px solid #e3e6f0;
+}
+
+.table-header th {
+    font-weight: 600;
+    padding: 15px;
+}
+
+.role-row td {
+    padding: 15px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.role-row:hover {
+    background-color: #f8f9fc;
+}
+
+.role-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.role-icon {
+    font-size: 22px;
+    color: #4e73df;
+    background-color: #e8f0fe;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.role-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.role-details small {
+    font-size: 12px;
+    color: #6c757d;
+}
+
+.actions-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-edit, .btn-delete, .btn-permissions {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.btn-edit {
+    background-color: #f6c23e;
+    color: white;
+}
+
+.btn-edit:hover {
+    background-color: #dda20a;
+    color: white;
+}
+
+.btn-delete {
+    background-color: #e74a3b;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #c03526;
+    color: white;
+}
+
+.btn-permissions {
+    background-color: #36b9cc;
+    color: white;
+}
+
+.btn-permissions:hover {
+    background-color: #2a96a5;
+    color: white;
+}
+
+/* حالة الجدول الفارغ */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 0;
+}
+
+.empty-icon {
+    font-size: 50px;
+    color: #dddfeb;
+    margin-bottom: 15px;
+}
+
+.empty-text {
+    color: #b7b9cc;
+    margin-bottom: 20px;
+}
+
+.btn-create-sm {
+    background-color: #4e73df;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.3s;
+}
+
+.btn-create-sm:hover {
+    background-color: #3a5ccc;
+    color: white;
+}
+
+/* تذييل الجدول */
+.roles-footer {
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.showing-entries {
+    color: #6c757d;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+.showing-entries span {
+    font-weight: 600;
+    color: #4e73df;
+    margin: 0 5px;
+}
+
+.pagination .page-item .page-link {
+    color: #4e73df;
+    border: 1px solid #ddd;
+    margin-right: 5px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #4e73df;
+    border-color: #4e73df;
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #b7b9cc;
+}
+
+.pagination .page-item .page-link:hover {
+    background-color: #f8f9fc;
+    border-color: #ddd;
+}
+
+/* تأثيرات الحركة */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.role-row {
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+/* التجاوب مع أحجام الشاشات */
+@media (max-width: 768px) {
+    .roles-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+    
+    .search-filter-section .col-md-6, 
+    .search-filter-section .col-md-3 {
+        margin-bottom: 15px;
+    }
+    
+    .actions-buttons {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .role-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+    
+    .role-icon {
+        display: none;
+    }
+}
+</style>
+
+<script src="{% static 'js/bo.js' %}"></script>
+
+<script>
+    function openCreateModal() {
+        document.getElementById('roleModalLabel').innerText = 'إنشاء دور';
+        document.getElementById('role_id').value = '';
+        document.getElementById('role_name').value = '';
+        let modal = new bootstrap.Modal(document.getElementById('roleModal'));
+        modal.show();
+    }
+
+    function openEditModal(id, name) {
+        document.getElementById('roleModalLabel').innerText = 'تعديل دور';
+        document.getElementById('role_id').value = id;
+        document.getElementById('role_name').value = name;
+        let modal = new bootstrap.Modal(document.getElementById('roleModal'));
+        modal.show();
+    }
+
+    // إرسال النموذج باستخدام AJAX
+    document.getElementById('roleForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const roleId = document.getElementById('role_id').value;
+        const roleName = document.getElementById('role_name').value;
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+        fetch(roleId ? `/edit/${roleId}/` : '/create/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': csrfToken
+            },
+            body: new URLSearchParams({
+                role_name: roleName
+            })
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();  // أعد تحميل الصفحة بعد الحفظ
+            } else {
+                alert('حدث خطأ أثناء الحفظ');
+            }
+        });
+    });
+</script>
+
+
+
+{% endblock %}

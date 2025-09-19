@@ -1,0 +1,638 @@
+:root {
+  --primary-color: #2A5C82;    /* لون رئيسي احترافي */
+  --secondary-color: #3A8BBA;  /* لون ثانوي متناسق */
+  --accent-color: #FF6B6B;     /* لون مميز للدعوات إلى Action */
+  --text-primary: #2C3E50;     /* لون النصوص الأساسي */
+  --text-secondary: #7F8C8D;   /* لون النصوص الثانوية */
+  --bg-color: #F8F9FA;         /* لون الخلفية العام */
+  --border-radius: 8px;        /* تناسق في الزوايا */
+  --transition-speed: 0.25s;   /* سرعة متسقة للانتقالات */
+}
+
+/* الهيكل الأساسي */
+.sb-main-container {
+  background: #FFFFFF;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  top: 0;
+  z-index: 1000;
+}
+
+.sb-inner-wrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* الشعار */
+.sb-logo-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
+  transition: opacity var(--transition-speed);
+}
+
+.sb-logo-text {
+  font-family: 'Tajawal', sans-serif;
+  font-weight: 700;
+  font-size: 1.75rem;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+}
+
+/* عناصر القائمة */
+.sb-items-list {
+  display: flex;
+  gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sb-list-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.sb-action-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--border-radius);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: all var(--transition-speed) ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.sb-action-link:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--primary-color);
+  transition: width var(--transition-speed) ease;
+  color : black;
+}
+
+.sb-action-link:hover:before {
+  width: 100%;
+}
+
+/* القائمة الفرعية */
+.sb-submenu-container {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  background: #FFFFFF;
+  border-radius: var(--border-radius);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition: all var(--transition-speed) ease;
+  min-width: 200px;
+  z-index : 1000;
+}
+
+.sb-has-submenu:hover .sb-submenu-container {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.sb-submenu-option {
+  padding: 1rem 1.5rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  transition: background var(--transition-speed) ease;
+}
+
+.sb-submenu-option:hover {
+  background: var(--bg-color);
+}
+
+
+
+
+/* تأثيرات إضافية */
+.sb-action-link:hover .sb-action-text {
+  color: var(--primary-color);
+}
+
+.sb-action-icon {
+  filter: grayscale(100%);
+  transition: filter var(--transition-speed) ease;
+}
+
+.sb-action-link:hover .sb-action-icon {
+  filter: grayscale(0%);
+}
+
+
+/* تحسينات عامة على الجدول */
+#workflowTable {
+border-collapse: separate;
+border-spacing: 0 12px;
+background: transparent;
+}
+
+#workflowTable thead {
+background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+border-radius: 10px;
+}
+
+#workflowTable thead th {
+border: none;
+padding: 1rem 1.5rem;
+font-size: 0.95rem;
+letter-spacing: -0.2px;
+}
+
+#workflowTable tbody tr {
+background: #fff;
+transition: all var(--transition-speed) ease;
+box-shadow: 0 3px 15px rgba(0, 0, 0, 0.03);
+border-radius: 8px;
+}
+
+#workflowTable tbody tr:hover {
+transform: translateY(-2px);
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+#workflowTable td {
+padding: 1.2rem 1.5rem;
+vertical-align: middle;
+border-top: none;
+border-bottom: none;
+}
+
+/* تصميم أزرار الإجراءات */
+.action-buttons {
+display: flex;
+gap: 0.75rem;
+flex-wrap: wrap;
+}
+
+
+
+
+
+
+/* تحسينات على العناصر الأخرى */
+.text-truncate {
+max-width: 300px;
+white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+}
+
+.badge.bg-secondary {
+background: var(--bg-color) !important;
+color: var(--text-primary);
+padding: 0.5rem 0.8rem;
+border-radius: 6px;
+font-weight: 500;
+}
+
+/* تأثيرات خاصة للتوضيح */
+.tooltip-inner {
+border-radius: 6px !important;
+padding: 0.5rem 0.8rem !important;
+font-family: 'Tajawal', sans-serif;
+}
+
+
+
+
+/* تحسينات الـ Header */
+.workflow-toolbar {
+position: relative;
+z-index: 1000;
+}
+
+.sb-main-container {
+background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
+.sb-inner-wrapper {
+max-width: 1440px;
+margin: 0 auto;
+padding: 0 2rem;
+height: 80px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+/* تحسين الشعار */
+.sb-logo-wrapper {
+display: flex;
+align-items: center;
+gap: 1.2rem;
+transition: transform 0.3s ease;
+}
+
+.sb-logo-icon {
+width: 45px;
+height: 45px;
+background: #fff;
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.sb-logo-text {
+font-family: 'Tajawal', sans-serif;
+font-size: 1.75rem;
+font-weight: 700;
+color: #fff;
+letter-spacing: -0.5px;
+}
+
+/* تحسين قائمة الجوال */
+.sb-mobile-toggle {
+display: none;
+background: rgba(255, 255, 255, 0.1);
+border: none;
+border-radius: 8px;
+padding: 12px;
+transition: all 0.3s ease;
+}
+
+.sb-toggle-line {
+display: block;
+width: 28px;
+height: 2px;
+background: #fff;
+margin: 6px 0;
+transition: 0.3s;
+}
+
+/* تحسين العناصر الرئيسية */
+.sb-items-list {
+display: flex;
+gap: 1.5rem;
+margin: 0;
+padding: 0;
+}
+
+.sb-list-item {
+position: relative;
+}
+
+.sb-action-link {
+display: flex;
+align-items: center;
+gap: 0.8rem;
+padding: 0.8rem 1.5rem;
+border-radius: 10px;
+background: rgba(255, 255, 255, 0.1);
+backdrop-filter: blur(5px);
+transition: all 0.3s ease;
+}
+
+.sb-action-link:hover {
+background: rgba(255, 255, 255, 0.2);
+transform: translateY(-2px);
+}
+
+.sb-action-icon {
+width: 24px;
+height: 24px;
+filter: brightness(0) invert(1);
+}
+
+.sb-action-text {
+font-family: 'Tajawal', sans-serif;
+font-size: 1rem;
+color: #fff;
+font-weight: 500;
+}
+
+/* زر إنشاء سير عمل مميز */
+.sb-action-link[data-bs-target="#createWorkflow"] {
+background: var(--accent-color);
+padding: 0.8rem 2rem;
+}
+
+.sb-action-link[data-bs-target="#createWorkflow"]:hover {
+background: #ff5252;
+box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+}
+
+/* القائمة الفرعية */
+.sb-submenu-container {
+background: rgba(255, 255, 255, 0.95);
+border-radius: 12px;
+box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+padding: 0.5rem 0;
+}
+
+.sb-submenu-option {
+color: var(--text-primary);
+padding: 0.8rem 1.5rem;
+transition: all 0.2s ease;
+}
+
+.sb-submenu-option:hover {
+background: var(--bg-color);
+padding-right: 1.8rem;
+}
+
+
+.sb-inner-wrapper {
+display: flex;
+justify-content: space-between; /* توزيع العناصر على طرفي المحور */
+align-items: center;
+}
+
+/* العناصر الرئيسية (القائمة) */
+.sb-collapsible-section {
+margin-left: auto; /* دفع العناصر إلى الطرف الآخر */
+}
+
+/* تعديلات على الشعار */
+.sb-logo-wrapper {
+margin-left: 0; /* تأكيد المحاذاة اليمينية */
+}
+
+/* التنسيق للغة العربية */
+html[dir="rtl"] .sb-collapsible-section {
+margin-left: 0;
+margin-right: auto;
+}
+
+html[dir="rtl"] .sb-logo-wrapper {
+margin-right: 0;
+}
+
+/* ترتيب العناصر داخل القائمة */
+.sb-items-list {
+display: flex;
+gap: 1rem;
+align-items: center;
+}
+
+/* تعديل زر إنشاء سير العمل */
+.sb-action-link[data-bs-target="#createWorkflow"] {
+order: -1; /* جعله أول عنصر في القائمة */
+margin-left: 1rem;
+}
+
+/* تعديلات على القائمة الفرعية */
+.sb-has-submenu {
+position: relative;
+}
+
+.sb-submenu-container {
+left: auto;
+right: 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* أنماط شريط الإدارة */
+.management-toolbar {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 1.5rem;
+background: white;
+border-radius: 12px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+margin-bottom: 2rem;
+flex-wrap: wrap;
+gap: 1.5rem;
+}
+
+.section-title {
+font-size: 1.8rem;
+color: var(--primary-color);
+display: flex;
+align-items: center;
+gap: 1rem;
+}
+
+
+/* أدوات التصفية المتقدمة */
+.advanced-filters {
+display: flex;
+align-items: center;
+gap: 1.5rem;
+flex-wrap: wrap;
+}
+
+.search-box.with-icon {
+position: relative;
+background: #f8f9fa;
+border-radius: 8px;
+overflow: hidden;
+width: 280px;
+}
+
+.search-box.with-icon input {
+width: 100%;
+padding: 0.8rem 2.5rem 0.8rem 1rem;
+border: none;
+background: transparent;
+}
+
+.search-box.with-icon i {
+position: absolute;
+left: 1rem;
+top: 50%;
+transform: translateY(-50%);
+color: #7f8c8d;
+}
+
+.filter-dropdown {
+position: relative;
+background: #f8f9fa;
+border-radius: 8px;
+min-width: 180px;
+}
+
+.filter-dropdown select {
+width: 100%;
+padding: 0.8rem 2.5rem 0.8rem 1rem;
+border: none;
+background: transparent;
+appearance: none;
+}
+
+.filter-dropdown i {
+position: absolute;
+left: 1rem;
+top: 50%;
+transform: translateY(-50%);
+pointer-events: none;
+}
+
+.date-filter input {
+padding: 0.8rem;
+border: none;
+background: #f8f9fa;
+border-radius: 8px;
+}
+
+/* جدول المعاملات */
+.responsive-table-container {
+overflow-x: auto;
+background: white;
+border-radius: 12px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.advanced-table {
+width: 100%;
+border-collapse: collapse;
+min-width: 1000px;
+}
+
+.advanced-table th {
+background: var(--primary-color);
+color: white;
+padding: 1.2rem;
+font-weight: 600;
+text-align: right;
+}
+
+.advanced-table td {
+padding: 1rem;
+border-bottom: 1px solid #ecf0f1;
+text-align: right;
+}
+
+.sortable {
+cursor: pointer;
+transition: background 0.3s ease;
+position: relative;
+}
+
+.sortable:hover {
+background: rgba(255,255,255,0.1);
+}
+
+.sortable i {
+margin-right: 0.5rem;
+opacity: 0.7;
+}
+
+/* حالات المعاملات */
+.status-badge {
+display: inline-block;
+padding: 0.4rem 1rem;
+border-radius: 20px;
+font-size: 0.9rem;
+font-weight: 500;
+}
+
+.status-completed .status-badge {
+background: #e8f5e9;
+color: #2e7d32;
+}
+
+.workflow-preview {
+display: flex;
+align-items: center;
+gap: 0.7rem;
+color: var(--secondary-color);
+}
+
+/* إجراءات الجدول */
+.table-actions {
+display: flex;
+gap: 0.7rem;
+justify-content: flex-end;
+}
+
+/* تذييل الجدول */
+.table-footer {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 1.5rem;
+background: white;
+margin-top: 1rem;
+border-radius: 12px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.entries-select {
+padding: 0.5rem;
+border-radius: 6px;
+border: 1px solid #ecf0f1;
+background: #f8f9fa;
+}
+
+.pagination {
+display: flex;
+gap: 0.5rem;
+}
+
+.page-item {
+padding: 0.5rem 1rem;
+border: 1px solid #ecf0f1;
+border-radius: 6px;
+background: white;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+
+.page-item.active {
+background: var(--secondary-color);
+color: white;
+border-color: var(--secondary-color);
+}
+
+
+[dir="rtl"] .search-box.with-icon i,
+[dir="rtl"] .filter-dropdown i {
+left: auto;
+right: 1rem;
+}
+
+
+
+
+.modal-content{
+width : 100% !important;
+}
+.modal-dialog {
+width : 100% !important;
+
+}
+.modal-footer {
+justify-content: space-between !important; 
+}

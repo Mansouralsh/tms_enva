@@ -1,0 +1,162 @@
+
+
+
+<style>
+    /* أنماط CSS الخاصة بك */
+    .container {
+        padding: 20px;
+        background: none; /* إزالة الخلفية */
+        width: 100%;
+    }
+
+    /* شريط البحث */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: none; /* إزالة الظل */
+        margin-bottom: 20px;
+        
+    }
+
+    .search-box {
+        
+        display: flex;
+        align-items: center;
+        padding: 5px 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        background: none; /* إزالة الخلفية */
+    }
+
+    .search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        padding: 5px;
+    }
+
+    .options-btn {
+        background: #ddd;
+        border: none;
+        padding: 6px 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        
+    }
+
+    /* .message-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    } */
+
+
+    
+    .message-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        
+        transition: background 0.3s;
+        
+        background: rgb(224, 224, 224);
+    }
+
+    .message-item.unread {
+        font-weight: bold;
+        background: white;
+    }
+
+    .message-time-container {
+        display: flex;
+        flex-direction: column; /* يجعل الأيقونة تظهر تحت التاريخ */
+        align-items: center;
+        gap: 5px; /* تباعد بين الأيقونات */
+    }
+
+    .message-content {
+        flex-grow: 1;
+    }
+
+    .message-time {
+        color: #888;
+        font-size: 14px;
+        white-space: nowrap;
+        margin-bottom: 5px; /* تباعد بين التاريخ والأيقونة */
+    }
+
+    .message-title {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .message-preview {
+        color: #555;
+        font-size: 14px;
+        margin: 5px 0 0;
+    }
+
+    .view-btn {
+        
+        color: white;
+        border: none;
+        padding: 5px 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background 0.3s ease;
+    }
+
+    .view-btn:hover {
+        background: #0056b3;
+    }
+</style>
+
+<div class="container">
+    <!-- شريط البحث -->
+    <div class="header">
+        <div class="search-box">
+            <input type="text" placeholder="🔍 بحث...">
+        </div>
+        <button class="options-btn">⚙️ خيارات</button>
+    </div>
+
+    <!-- قائمة الرسائل -->
+    <ul class="message-list">
+        {% for message in messages %}
+            <li class="message-item {% if not message.read and message_type == 'inbox' %}unread{% endif %}" data-id="{{ message.id }}">
+                <div class="message-content">
+                    <p class="message-title">
+                        <strong>
+                            {% if message_type == 'inbox' %}
+                                {{ message.sender.employee_name }}
+                            {% else %}
+                                {{ message.recipient.employee_name }}
+                            {% endif %}
+                        </strong>
+                    </p>
+                    <p class="message-preview">{{ message.subject }}</p>
+                </div>
+                <div class="message-time-container">
+                <span class="message-time">{{ message.timestamp|date:"H:i Y-m-d" }}</span>
+                <button class="view-btn" data-id="{{ message.id }}">📄</button>
+                <form method="POST" action="{% url 'delete_message' message.id %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="delete-btn">🗑️ حذف</button>
+                </form>
+            </div>
+            </li>
+        {% empty %}
+            <li class="message-item">
+                <p style="text-align:center; width:100%;">📭 لا يوجد رسائل</p>
+            </li>
+        {% endfor %}
+    </ul>
+</div>
+

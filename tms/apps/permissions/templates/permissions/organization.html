@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{% block content %}
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    
+ <link rel="stylesheet" type="text/css" href="{% static 'core/css/style.css' %}">
+ <link rel="stylesheet" type="text/css" href="{% static 'core/css/style-header.css' %}">
+
+
+
+<div class="container mt-5">
+    <div class="card p-4 border"> <!-- تمت إزالة shadow-lg وإضافة border خفيف -->
+        <h2 class="text-center mb-4 text-primary"><i class="fa-solid fa-building"></i> الإدارات</h2>
+
+        <!-- نموذج اختيار الإدارة -->
+        <form method="post" id="departmentForm" class="mb-4">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="departmentSelect" class="form-label fw-bold"><i class="fa-solid fa-sitemap"></i> اختر الإدارة الرئيسية:</label>
+                <select name="department" id="departmentSelect" class="form-select" onchange="updateHiddenFieldAndSubmit()">
+                    <option value="">اختر إدارة</option>
+                    {% for department in main_departments %}
+                        <option value="{{ department.organization_structure_id }}"
+                            {% if selected_department == department.organization_structure_id %}selected{% endif %}>
+                            {{ department.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- عرض الإدارات الفرعية إذا تم اختيار إدارة رئيسية -->
+            {% if selected_department %}
+            <div class="mb-3">
+                <input type="hidden" name="department" id="hiddenDepartment" value="{{ selected_department }}">
+                <label for="subDepartmentSelect" class="form-label fw-bold"><i class="fa-solid fa-network-wired"></i> اختر الإدارة الفرعية:</label>
+                <select name="sub_department" id="subDepartmentSelect" class="form-select" onchange="this.form.submit()">
+                    <option value="">كل الفروع</option>
+                    {% for sub in sub_departments %}
+                        <option value="{{ sub.organization_structure_id }}" 
+                            {% if selected_sub_department == sub.organization_structure_id %}selected{% endif %}>
+                            {{ sub.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+        </form>
+
+        {% if employees %}
+        <div class="mt-4">
+            <h4 class="text-success text-center"><i class="fa-solid fa-users"></i> المستخدمين</h4>
+            <ul class="list-group mt-3">
+                {% for employee in employees %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="fw-bold"><i class="fa-solid fa-user"></i> {{ employee.employee_name }}</span>
+                        <span class="badge bg-primary rounded-pill"><i class="fa-solid fa-user-shield"></i> {{ employee.role.role_id }}</span>
+                        <small class="text-muted"><i class="fa-solid fa-building"></i> {{ employee.organization_structure.name }}</small>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% else %}
+            <p class="text-center text-muted"><i class="fa-solid fa-user-slash"></i> لا يوجد مستخدمون في هذه الإدارة.</p>
+        {% endif %}
+    </div>
+</div>
+
+
+<script src="{% static 'permission/js/organization.js' %}"></script>
+{% endblock %}
+
+

@@ -1,0 +1,36 @@
+
+/* btns tms */
+
+
+.btn-tms {
+  --custom-color: #2a5c81;
+  background: linear-gradient(45deg, #2a5f85,#3a87b1 );
+  color: white;
+  border: none;
+  padding: 0.5rem 1.5rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.5s ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center; /* توسيط النص والأيقونة */
+  gap: 0.5rem;
+  height: 50px; 
+  min-height: 50px; 
+}
+
+.btn-tms:hover {
+  background: #3a87b1;
+  color: white;
+  transform: scale(1.0); /* تأثير تكبير بسيط */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* إضافة ظل */
+}
+.btn-tms:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42, 92, 129, 0.3);
+}
+
+.btn-tms i {
+  font-size: 1.2rem;
+}

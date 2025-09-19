@@ -1,0 +1,87 @@
+
+
+body {
+    font-family: Arial, sans-serif;
+    direction: rtl; /* محاذاة النص من اليمين لليسار */
+    background-color: #f4f4f9;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* تنسيق النموذج */
+.login-container {
+    background-color: #ffffff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 400px;
+}
+
+/* تنسيق العنوان */
+h2 {
+    text-align: center;
+    color: #333;
+}
+
+/* تنسيق الرسائل */
+.alert {
+    margin-bottom: 20px;
+}
+
+.alert-message {
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    color: white;
+}
+
+.alert-message.success {
+    background-color: #4CAF50; /* اللون الأخضر للرسائل الناجحة */
+}
+
+.alert-message.error {
+    background-color: #f44336; /* اللون الأحمر للرسائل الخطأ */
+}
+
+.alert-message.warning {
+    background-color: #ff9800; /* اللون البرتقالي للرسائل التحذيرية */
+}
+
+/* تنسيق الحقول */
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/* تنسيق الزر */
+button {
+    width: 100%;
+    padding: 12px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+/* تنسيق الرسالة الخطأ */
+.error-message {
+    color: red;
+    text-align: center;
+}

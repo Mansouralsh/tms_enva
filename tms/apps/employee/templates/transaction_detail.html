@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المعاملات</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --main-color: #2A5C82;
+            --hover-color: #1E4561;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        .card-header {
+            background: var(--main-color);
+            border-radius: 8px 8px 0 0 !important;
+        }
+
+        .transaction-btn {
+            min-width: 180px;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+            padding: 12px 20px;
+        }
+
+        .transaction-btn i {
+            margin-left: 8px;
+        }
+
+        .attachment-icon {
+            font-size: 1.2rem;
+            margin-left: 8px;
+        }
+
+        .file-type-badge {
+            font-size: 0.8rem;
+            padding: 4px 8px;
+        }
+
+        .upload-box {
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            background: #f8f9fa;
+            transition: all 0.3s ease;
+        }
+
+        .upload-box:hover {
+            border-color: var(--main-color);
+            background: rgba(42, 92, 130, 0.05);
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(42, 92, 130, 0.03);
+        }
+
+        .btn-transaction {
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-transaction::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .btn-transaction:hover::before {
+            opacity: 0.1;
+        }
+
+        .bg-soft-primary { background: rgba(66, 133, 244, 0.1); color: #4285F4; }
+        .bg-soft-primary::before { background: linear-gradient(45deg, #4285F4, #5B9BF3); }
+
+        .bg-soft-success { background: rgba(52, 168, 83, 0.1); color: #34A853; }
+        .bg-soft-success::before { background: linear-gradient(45deg, #34A853, #5BC979); }
+
+        .bg-soft-secondary { background: rgba(154, 160, 166, 0.1); color: #9AA0A6; }
+        .bg-soft-secondary::before { background: linear-gradient(45deg, #9AA0A6, #B5BBC1); }
+
+        .btn-content {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .icon {
+            font-size: 1.1em;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-transaction:hover .icon {
+            transform: translateX(3px);
+        }
+
+        .btn-transaction:active {
+            transform: scale(0.98);
+        }
+
+
+
+
+        #toggleButton {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 5px;
+        }
+
+        /* تصميم الـ panel (اللوحة) */
+        #myPanel {
+            display: none; /* مخفية في البداية */
+            padding: 20px;
+            background-color: #f1f1f1;
+            margin-top: 20px;
+            border-radius: 8px;
+        }
+
+  
+    </style>
+</head>
+<body>
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-12">
+
+            <!-- ✅ المعلومات الأساسية -->
+            <div class="card mb-4">
+                <div class="card-header text-white">
+                    <h4 class="mb-0"><i class="fas fa-info-circle"></i> المعلومات الأساسية</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5 text-muted">رقم المرجع:</dt>
+                                <dd class="col-sm-7 fw-bold text-dark">{{ transaction.client_transaction_id }}</dd>
+                                <dt class="col-sm-5 text-muted">تاريخ الإنشاء:</dt>
+                                <dd class="col-sm-7">{{ transaction.date|date:"Y/m/d" }}</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5 text-muted">العميل:</dt>
+                                <dd class="col-sm-7">{{ transaction.client.client_name }}</dd>
+                                <dt class="col-sm-5 text-muted">نوع المعاملة:</dt>
+                                <dd class="col-sm-7">{{ transaction.transaction.transaction_name }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✅ مرفقات المعاملة -->
+            <div class="card mb-4">
+                <div class="card-header text-white">
+                    <h4 class="mb-0"><i class="fas fa-paperclip"></i> مرفقات المعاملة</h4>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>اسم الملف</th>
+                                    <th>النوع</th>
+                                    <th>الحجم</th>
+                                    <th>تاريخ الرفع</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><i class="fas fa-file-pdf text-danger attachment-icon"></i> مستند_التفاصيل.pdf</td>
+                                    <td><span class="badge bg-danger file-type-badge">PDF</span></td>
+                                    <td>2.4 MB</td>
+                                    <td>2023/08/15</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- ✅ رفع الملفات -->
+                    <div class="upload-box p-5 text-center mt-4">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted mb-3">اسحب وأفلت الملفات هنا أو</h5>
+                        {{ attachment_form.file }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✅ سير المعاملة -->
+            <div class="card mb-4">
+                <div class="card-header text-white">
+                    <h4 class="mb-0"><i class="fas fa-project-diagram"></i>  مسارات المعاملة</h4>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>اسم المسار</th>
+                                    <th>القسم المسؤول</th>
+                                    <th>المكلف بالعملية</th>
+                                    <th>آخر تحديث</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for path in transaction_paths %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{ path.step_name }}</td>
+                                    <td>{{ path.department }}</td>
+                                    <td>{{ path.assigned_employee }}</td>
+                                    <td>{{ path.updated_at|date:"Y/m/d" }}</td>
+                                    <td>
+                                        <span class="badge rounded-pill 
+                                            {% if path.status == 'completed' %}bg-success
+                                            {% elif path.status == 'pending' %}bg-warning
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ path.transaction_status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-5">
+                                        <i class="fas fa-exclamation-triangle me-2"></i> لا توجد مسارات مسجلة
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ✅ أزرار الإجراءات -->
+            <div class="d-flex justify-content-between align-items-center my-4">
+                <div class="btn-group gap-2">
+                    <button class="btn btn-transaction bg-soft-primary">
+                        <span class="btn-content">
+                            <i class="fas fa-play-circle icon"></i>
+                            بدء المعاملة
+                        </span>
+                    </button>
+                    <button class="btn btn-transaction bg-soft-success">
+                        <span class="btn-content">
+                            <i class="fas fa-check-circle icon"></i>
+                            حفظ التغييرات
+                        </span>
+                    </button>
+                    <button class="btn btn-transaction bg-soft-secondary">
+                        <span class="btn-content" id="toggleButton">
+                            <i class="fas fa-times-circle icon"></i>
+                            التحويل 
+                        </span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+    <div id="myPanel">
+        <p>مرحباً بك في اللوحة المفتوحة!</p>
+    </div>
+
+     <script>
+        // تحديد الزر والـ panel
+        const button = document.getElementById("toggleButton");
+        const panel = document.getElementById("myPanel");
+        panel.style.display = "none";
+
+        // إضافة حدث عند الضغط على الزر
+        button.onclick = function() {
+            // التبديل بين إظهار وإخفاء اللوحة
+            if (panel.style.display === "none") {
+                panel.style.display = "block";
+                button.textContent = " إلغاء تحويل المعالمة"; // تغيير النص في الزر
+            } else {
+                panel.style.display = "none";
+                button.textContent = "تحويل المعاملة"; // تغيير النص في الزر
+            }
+        }
+    </script>
+</body>
+</html>

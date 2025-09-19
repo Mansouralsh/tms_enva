@@ -1,0 +1,27 @@
+class TransactionForm(forms.ModelForm):
+    class Meta:
+        model = Transaction
+        fields = ['transaction_name','workflow', 'description']
+        labels = {
+            'transaction_name': 'اسم المعاملة',
+            'workflow':'سير العمل',
+            'description': 'الوصف',
+            'dir': 'rtl', 
+        }
+        widgets = {
+            'transaction_name': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'أدخل اسم المعاملة',
+                'dir': 'rtl' 
+            }),
+
+                'workflow': forms.Select(attrs={
+                'class': 'form-control',
+                'dir': 'rtl' 
+            }),
+            'description': forms.Textarea(attrs={
+                'class': 'form-control',
+                'placeholder': 'أدخل وصف المعاملة',
+                'dir': 'rtl'  
+            }),
+        }

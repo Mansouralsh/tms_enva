@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+
+<!-- ✅ تحميل مكتبة Bootstrap و Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<div class="bb">
+<!-- زر رسالة جديدة -->
+<button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newMessageModal" style="display: flex; align-items: center; justify-content: center;">
+    <i class="fa-solid fa-plus" style="margin-left: 8px;"></i> رسالة جديدة
+</button>
+</div>
+<div class="mail-container" style="display: flex; flex-direction: column; height: 100vh; width: 100%; background: #f5f5f5;">
+    <!-- ✅ الشريط الجانبي (في الأعلى الآن) -->
+    <div class="mail-sidebar" style="display: flex; justify-content: space-between; align-items: center; background: white; padding: 10px 15px; border-bottom: 1px solid #ddd; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);">
+        
+        
+        <!-- قائمة البريد -->
+        <ul style="list-style: none; padding: 0; margin: 0; display: flex; gap: 20px;">
+            <li class="menu-item active" data-url="{% url 'load_messages' 'inbox' %}" style="cursor: pointer; display: flex; align-items: center; font-size: 16px; background: #17a2b8; color: white; border-radius: 5px; padding: 10px 15px;">
+                <i class="fa-solid fa-inbox" style="margin-left: 10px;"></i> البريد الوارد
+
+                <span id="unread-count" class="badge bg-danger" style="margin-left: 10px; display: none;">0</span>
+
+
+            </li>
+            <li class="menu-item" data-url="{% url 'load_messages' 'sent' %}" style="cursor: pointer; display: flex; align-items: center; font-size: 16px; color: #333; padding: 10px 15px;">
+                <i class="fa-solid fa-paper-plane" style="margin-left: 10px;"></i> المرسل
+            </li>
+            <li class="menu-item" data-url="{% url 'load_drafts' %}" style="cursor: pointer; display: flex; align-items: center; font-size: 16px; color: #333; padding: 10px 15px;">
+                <i class="fa-solid fa-file-alt" style="margin-left: 10px;"></i> المسودة
+            </li>
+            <li class="menu-item" data-url="{% url 'load_trash' %}" style="cursor: pointer; display: flex; align-items: center; font-size: 16px; color: #333; padding: 10px 15px;">
+                <i class="fa-solid fa-trash" style="margin-left: 10px;"></i> سلة المحذوفات
+            </li>
+        </ul>
+    </div>
+
+    <!-- ✅ المحتوى الرئيسي -->
+    <div class="mail-content" id="mail-content" style="flex: 1; padding: 20px; text-align: center; display: flex; justify-content: center; align-items: center;">
+        <p style="color: #555; font-size: 18px;">📭 لا يوجد أي بريد في صندوقك حتى الآن</p>
+    </div>
+</div>
+
+<!-- ✅ مودال "رسالة جديدة" -->
+<div class="modal fade" id="newMessageModal" tabindex="-1" aria-labelledby="newMessageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="newMessageModalLabel"><i class="fa-solid fa-envelope"></i> رسالة جديدة</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body">
+                <form id="messageForm" method="post">
+                    {% csrf_token %}
+                    <!-- تحديد المستلم -->
+                    <div class="mb-3">
+                        <label class="form-label">حدد المستخدم:</label>
+                        <select class="form-control" name="recipient" required>
+                            <option value="">-- اختر مستلم --</option>
+                            {% for employee in employees %}
+                                <option value="{{ employee.employee_id }}">{{ employee.employee_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- حقل الموضوع -->
+                    <div class="mb-3">
+                        <label class="form-label">موضوع الرسالة:</label>
+                        <input type="text" class="form-control" name="subject" placeholder="اكتب عنوان الرسالة">
+                    </div>
+
+                    <!-- حقل نص الرسالة -->
+                    <div class="mb-3">
+                        <label class="form-label">نص الرسالة:</label>
+                        <textarea class="form-control" name="message" rows="5" placeholder="اكتب رسالتك هنا"></textarea>
+                    </div>
+
+                    <!-- ✅ زر الإرفاق + تسجيل صوتي -->
+                    <div class="d-flex align-items-center mb-3">
+                        <button type="button" class="btn btn-light me-2"><i class="fa-solid fa-paperclip"></i> إرفاق ملفات</button>
+                        <button type="button" class="btn btn-light"><i class="fa-solid fa-microphone"></i> تسجيل صوتي</button>
+                    </div>
+
+                    <!-- ✅ الأزرار -->
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="fa-solid fa-xmark"></i> إلغاء</button>
+                        <button type="button" class="btn btn-warning"><i class="fa-solid fa-save"></i> حفظ بالمسودة</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> إرسال</button>
+                    </div>
+
+                    <input type="hidden" name="reply_to" id="replyToInput" value="">
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const menuItems = document.querySelectorAll(".menu-item");
+    const contentDiv = document.getElementById("mail-content");
+
+    menuItems.forEach(item => {
+        item.addEventListener("click", function() {
+            menuItems.forEach(i => {
+                i.classList.remove("active");
+                i.style.background = "transparent";
+                i.style.color = "#333";
+            });
+
+            this.classList.add("active");
+            this.style.background = "#17a2b8";
+            this.style.color = "white";
+
+            fetch(this.dataset.url)
+            .then(response => response.text())
+            .then(data => {
+                contentDiv.innerHTML = data;
+            })
+            .catch(error => console.error("❌ خطأ في تحميل المحتوى:", error));
+        });
+    });
+
+    document.querySelector(".menu-item.active").click();
+});
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    const menuItems = document.querySelectorAll(".menu-item");
+    const contentDiv = document.getElementById("mail-content");
+    const unreadCountElement = document.getElementById("unread-count");
+
+    // دالة لتحديث عدد الرسائل غير المقروءة
+    function updateUnreadCount() {
+        fetch("{% url 'get_unread_count' %}")
+            .then(response => response.json())
+            .then(data => {
+             
+                const unreadCountElement = document.getElementById("unread-count");
+                if (data.unread_count > 0) {
+                    unreadCountElement.textContent = data.unread_count;
+                    unreadCountElement.style.display = "inline-block"; // إظهار الدائرة الحمراء
+
+                }else {
+                    unreadCountElement.style.display = "none"; // إخفاء الدائرة الحمراء
+
+               }
+
+
+                unreadCountElement.textContent = data.unread_count;
+            })
+            .catch(error => console.error("❌ خطأ في تحميل عدد الرسائل غير المقروءة:", error));
+    }
+
+    // معالجة النقر على عناصر القائمة
+    menuItems.forEach(item => {
+        item.addEventListener("click", function() {
+            menuItems.forEach(i => {
+                i.classList.remove("active");
+                i.style.background = "transparent";
+                i.style.color = "#333";
+            });
+
+            this.classList.add("active");
+            this.style.background = "#17a2b8";
+            this.style.color = "white";
+
+            const url = this.dataset.url;
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    contentDiv.innerHTML = data;
+                    updateUnreadCount(); // تحديث عدد الرسائل غير المقروءة بعد تحميل المحتوى
+                })
+                .catch(error => console.error("❌ خطأ في تحميل المحتوى:", error));
+        });
+    });
+
+    // تحميل المحتوى الأولي
+    document.querySelector(".menu-item.active").click();
+});
+
+//جديدالسابق
+
+document.addEventListener("DOMContentLoaded", function () {
+    const contentDiv = document.getElementById("mail-content");
+
+    // معالجة النقر على زر "عرض"
+    contentDiv.addEventListener("click", function (event) {
+        if (event.target.classList.contains("view-btn")) {
+            const messageId = event.target.getAttribute("data-id"); // الحصول على معرف الرسالة
+            const url = `/message_detail/${messageId}/`; // المسار الديناميكي
+
+            fetch(url)
+                .then(response => response.text())
+                .then(data => {
+                    contentDiv.innerHTML = data; // عرض تفاصيل الرسالة
+                })
+                .catch(error => {
+                    console.error("❌ خطأ في تحميل الرسالة:", error);
+                    alert("حدث خطأ أثناء تحميل الرسالة.");
+                });
+        }
+    });
+});
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelector("#messageForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        const formData = new FormData(this);
+        
+        fetch("{% url 'new_message' %}", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                alert("تم إرسال الرسالة بنجاح!");
+                location.reload();
+            } else {
+                alert("حدث خطأ أثناء الإرسال.");
+            }
+        })
+        .catch(error => console.error("خطأ:", error));
+    });
+});
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(".delete-btn").forEach(button => {
+        button.addEventListener("click", function() {
+            const messageId = this.getAttribute("data-id");
+
+            fetch(`/delete_message/${messageId}/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCSRFToken(),
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    alert(data.message);
+                    location.reload(); // إعادة تحميل الصفحة لتحديث القائمة
+                }
+            });
+        });
+    });
+
+    document.querySelectorAll(".restore-btn").forEach(button => {
+        button.addEventListener("click", function() {
+            const messageId = this.getAttribute("data-id");
+
+            fetch(`/restore_message/${messageId}/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCSRFToken(),
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    alert(data.message);
+                    location.reload(); // إعادة تحميل الصفحة لتحديث القائمة
+                }
+            });
+        });
+    });
+
+    function getCSRFToken() {
+        return document.querySelector("[name=csrfmiddlewaretoken]").value;
+    }
+});
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    const contentDiv = document.getElementById('mail-content');
+
+    contentDiv.addEventListener('click', function(e) {
+        if (e.target.classList.contains('reply-btn')) {
+            const btn = e.target;
+
+            // جلب البيانات من الزر
+            const recipient = btn.dataset.recipient;
+            const subject = btn.dataset.subject;
+            const replyTo = btn.dataset.reply;
+
+            // تعبئة فورم الرسالة الجديدة
+            const modal = document.getElementById('newMessageModal');
+            modal.querySelector('select[name="recipient"]').value = recipient;
+            modal.querySelector('input[name="subject"]').value = subject;
+            modal.querySelector('#replyToInput').value = replyTo;
+
+            // فتح المودال (مهم إذا لم يعمل الـ data-bs-toggle بشكل صحيح مع الـ fetch)
+            const bootstrapModal = new bootstrap.Modal(modal);
+            bootstrapModal.show();
+        }
+    });
+});
+
+
+</script>
+
+{% endblock %}

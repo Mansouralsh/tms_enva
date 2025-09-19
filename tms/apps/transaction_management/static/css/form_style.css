@@ -1,0 +1,380 @@
+/* جسم المودال
+.modal-body {
+  padding: 1.5rem;
+}
+
+.form-columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.8rem;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-check-input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--secondary-color);
+}
+
+
+.paths-management {
+  margin-top: 2rem;
+}
+
+.path-form.card {
+  border: 2px dashed var(--border-color);
+  background: #f8fafb;
+  margin-bottom: 1.5rem;
+}
+
+.path-form .row {
+  margin-bottom: -0.5rem;
+}
+
+.btn-add-path {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--secondary-color);
+  border: none;
+  color: white;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.btn-add-path:hover {
+  background: #2980b9;
+  transform: translateY(-2px);
+}
+
+.paths-list.card {
+  border: 1px solid var(--border-color);
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  background: var(--primary-color);
+  color: white;
+  padding: 1rem;
+  font-weight: 600;
+}
+
+.table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.no-paths-message {
+  padding: 2rem;
+  color: #95a5a6;
+  text-align: center;
+}
+
+.btn {
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-success {
+  background: #3498db;
+  color: white;
+}
+
+.btn-cancel {
+  background: none;
+  border: 2px solid var(--danger-color);
+  color: var(--danger-color);
+}
+
+.btn-cancel:hover {
+  background: var(--danger-color);
+  color: white;
+}
+
+
+
+
+/* 
+.workflow-form.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  backdrop-filter: blur(2px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  width: 90%;
+  max-width: 850px;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  max-height: 95vh;
+  overflow-y: auto;
+  animation: modalScale 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 10px;
+}
+
+
+.modal-header {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, var(--primary-color), #1a252f);
+  color: white;
+  position: relative;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: white;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: transform 0.3s ease;
+}
+
+.btn-close:hover {
+  transform: rotate(90deg);
+}
+
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.form-columns {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.form-control {
+  width: 100%;
+  padding: 0.8rem;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.form-control:focus {
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.form-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-check-input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--secondary-color);
+}
+
+.settings-panel {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border-left: 4px solid var(--secondary-color);
+}
+
+.settings-panel h5 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  color: var(--primary-color);
+}
+
+.setting-item {
+  margin-bottom: 1.5rem;
+}
+
+.setting-item input,
+.setting-item select {
+  width: 100%;
+  padding: 0.6rem;
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+}
+
+.paths-management {
+  margin-top: 2rem;
+}
+
+.path-form.card {
+  border: 2px dashed var(--border-color);
+  background: #f8fafb;
+  margin-bottom: 1.5rem;
+}
+
+.path-form .row {
+  margin-bottom: -0.5rem;
+}
+
+.btn-add-path {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--secondary-color);
+  border: none;
+  color: white;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.btn-add-path:hover {
+  background: #2980b9;
+  transform: translateY(-2px);
+}
+
+.paths-list.card {
+  border: 1px solid var(--border-color);
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  background: var(--primary-color);
+  color: white;
+  padding: 1rem;
+  font-weight: 600;
+}
+
+.table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.no-paths-message {
+  padding: 2rem;
+  color: #95a5a6;
+  text-align: center;
+}
+
+.btn {
+  padding: 0.8rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.btn-success {
+  background: #3498db;
+  color: white;
+}
+
+.btn-cancel {
+  background: none;
+  border: 2px solid var(--danger-color);
+  color: var(--danger-color);
+}
+
+.btn-cancel:hover {
+  background: var(--danger-color);
+  color: white;
+}
+
+@media (max-width: 768px) {
+  .form-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-panel {
+    border-left: none;
+    border-top: 4px solid var(--secondary-color);
+  }
+
+  .btn-add-path {
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+
+  .modal-footer {
+    flex-direction: column;
+  }
+
+  .btn {
+    width: 100%;
+  }
+} */

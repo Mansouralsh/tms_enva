@@ -1,0 +1,61 @@
+{% comment %} {% load custom_filters %}
+
+
+<div class="modal fade" id="createTransactionFieldsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 1000px;">
+        <div class="modal-content">
+            <!-- رأس المودال -->
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-cogs"></i> إنشاء حقول المعاملة</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- محتوى المودال -->
+            <div class="modal-body">
+                <form method="post" action="{% url 'create_transaction_fields' %}">
+                    {% csrf_token %}
+                    
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-light">
+                                <tr class="text-center">
+                                    <th style="width: 20%;"><i class="fas fa-tag"></i> اسم الحقل</th>
+                                    <th style="width: 15%;"><i class="fas fa-list"></i> نوع الحقل</th>
+                                    <th style="width: 20%;"><i class="fas fa-file-alt"></i> المعاملة</th>
+                                    <th style="width: 10%;"><i class="fas fa-exclamation-circle"></i> إجباري؟</th>
+                                    <th style="width: 15%;"><i class="fas fa-ruler"></i> أقصى طول</th>
+                                    <th style="width: 20%;"><i class="fas fa-clipboard"></i> القيمة الافتراضية</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>{{ dynamic_field_form.field_name|add_class:"form-control w-100" }}</td>
+                                    <td>{{ dynamic_field_form.field_type|add_class:"form-select w-100" }}</td>
+                                    <td>{{ dynamic_field_form.transaction|add_class:"form-control w-100" }}</td>
+                                    <td class="text-center">
+                                        <div class="form-check form-switch d-flex justify-content-center">
+                                            {{ dynamic_field_form.required|add_class:"form-check-input" }}
+                                        </div>
+                                    </td>
+                                    <td>{{ dynamic_field_form.max_length|add_class:"form-control w-100" }}</td>
+                                    <td>{{ dynamic_field_form.default_value|add_class:"form-control w-100" }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- أزرار التحكم -->
+                    <div class="modal-footer d-flex justify-content-between">
+
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> حفظ
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            <i class="fas fa-times"></i> إلغاء
+                        </button>                        
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div> {% endcomment %}

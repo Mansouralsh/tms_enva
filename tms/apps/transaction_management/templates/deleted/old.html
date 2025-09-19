@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصفحة الرئيسية</title>
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #ffffff, #e6f0ff); /* تدرج لوني بين الأبيض والأزرق الفاتح */
+            font-family: 'Tajawal', sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            text-align: right;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9); /* خلفية بيضاء شفافة */
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); /* ظل خفيف */
+            margin-top: 30px;
+        }
+        h1 {
+            color: #2f44a1; /* اللون الأزرق الداكن */
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .btn-custom {
+            background-color: #2f44a1; /* اللون الأزرق الداكن */
+            color: white;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+        .btn-custom:hover {
+            background-color: #25367d; /* لون أزرق داكن عند التمرير */
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(47, 68, 161, 0.3); /* ظل أزرق داكن */
+        }
+        .alert {
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .modal-content {
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        .modal-header {
+            background-color: #2f44a1; /* اللون الأزرق الداكن */
+            color: white;
+            border-top-left-radius: 15px;
+            border-top-right-radius: 15px;
+        }
+        .modal-header .close {
+            color: white;
+        }
+        .modal-body {
+            padding: 20px;
+        }
+        .modal-footer {
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+        }
+        .form-control {
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .form-control:focus {
+            border-color: #2f44a1; /* اللون الأزرق الداكن */
+            box-shadow: 0 0 5px rgba(47, 68, 161, 0.5); /* ظل أزرق داكن */
+        }
+        .btn-secondary {
+            background-color: #ffc134; /* اللون الأصفر الذهبي */
+            color: white;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            background-color: #e0a82d; /* لون أصفر داكن عند التمرير */
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 193, 52, 0.3); /* ظل أصفر */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>مرحبًا بك في نظام إدارة المعاملات</h1>
+
+        <!-- عرض رسائل النجاح -->
+        {% if messages %}
+            <div class="mt-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} text-center">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- أزرار فتح النماذج -->
+        <div class="text-center">
+          <button type="button" class="btn btn-custom" data-toggle="modal" data-target="#createTransactionModal">
+            <i class="fas fa-exchange-alt"></i> إنشاء معاملة جديدة
+        </button>
+        
+        <button type="button" class="btn btn-custom" data-toggle="modal" data-target="#createTransactionStatusModal">
+          <i class="fas fa-tasks"></i> إنشاء حالة معاملة جديدة
+      </button>
+            <button type="button" class="btn btn-custom" data-toggle="modal" data-target="#createWorkflowModal">
+                <i class="fas fa-project-diagram"></i> إنشاء سير عمل جديد
+            </button>
+            
+        
+            <button type="button" class="btn btn-custom" data-toggle="modal" data-target="#createTransactionPathModal">
+                <i class="fas fa-road"></i> إنشاء مسار جديد
+            </button>
+            <!-- زر إنشاء حقول المعاملة -->
+            <button type="button" class="btn btn-custom" data-toggle="modal" data-target="#createTransactionFieldsModal">
+                <i class="fas fa-cogs"></i> إنشاء حقول المعاملة
+            </button>
+        </div>
+        <!-- Modal لإنشاء معاملة جديدة -->
+        <div class="modal fade" id="createTransactionModal" tabindex="-1" aria-labelledby="createTransactionModalLabel" aria-hidden="true">
+          <div class="modal-dialog">
+              <div class="modal-content">
+                  <div class="modal-header">
+                      <h5 class="modal-title" id="createTransactionModalLabel"><i class="fas fa-exchange-alt"></i> إنشاء معاملة جديدة</h5>
+                      <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                          <span aria-hidden="true">&times;</span>
+                      </button>
+                  </div>
+                  <div class="modal-body">
+                      <form method="post" action="{% url 'create_transaction' %}">
+                          {% csrf_token %}
+                          {{ transaction_form.as_p }}
+                          <div class="modal-footer">
+                              <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                              <button type="submit" class="btn btn-custom">حفظ</button>
+                          </div>
+                      </form>
+                  </div>
+              </div>
+          </div>
+      </div>
+
+              <!-- Modal لإنشاء حالة معاملة جديدة -->
+              <div class="modal fade" id="createTransactionStatusModal" tabindex="-1" aria-labelledby="createTransactionStatusModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="createTransactionStatusModalLabel"><i class="fas fa-tasks"></i> إنشاء حالة معاملة جديدة</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <form method="post" action="{% url 'create_transaction_status' %}">
+                                {% csrf_token %}
+                                {{ transaction_status_form.as_p }}
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                                    <button type="submit" class="btn btn-custom">حفظ</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+        <!-- Modal لإنشاء سير عمل جديد -->
+        <div class="modal fade" id="createWorkflowModal" tabindex="-1" aria-labelledby="createWorkflowModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createWorkflowModalLabel"><i class="fas fa-project-diagram"></i> إنشاء سير عمل جديد</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="post" action="{% url 'create_workflow' %}">
+                            {% csrf_token %}
+                            {{ workflow_form.as_p }}
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                                <button type="submit" class="btn btn-custom">حفظ</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <!-- Modal لإنشاء مسار جديد -->
+        <div class="modal fade" id="createTransactionPathModal" tabindex="-1" aria-labelledby="createTransactionPathModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="createTransactionPathModalLabel"><i class="fas fa-road"></i> إنشاء مسار جديد</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <form method="post" action="{% url 'create_transaction_path' %}">
+                            {% csrf_token %}
+                            {{ transaction_path_form.as_p }}
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                                <button type="submit" class="btn btn-custom">حفظ</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal لإنشاء حقول المعاملة -->
+<div class="modal fade" id="createTransactionFieldsModal" tabindex="-1" aria-labelledby="createTransactionFieldsModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+      <div class="modal-content">
+          <div class="modal-header">
+              <h5 class="modal-title" id="createTransactionFieldsModalLabel"><i class="fas fa-cogs"></i> إنشاء حقول المعاملة</h5>
+              <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                  <span aria-hidden="true">&times;</span>
+              </button>
+          </div>
+          <div class="modal-body">
+              <form method="post" action="{% url 'create_transaction_fields' %}">
+                  {% csrf_token %}
+                  {{ dynamic_field_form.as_p }}  <!-- تأكد من استخدام النموذج الصحيح هنا -->
+                  <div class="modal-footer">
+                      <button type="button" class="btn btn-secondary" data-dismiss="modal">إلغاء</button>
+                      <button type="submit" class="btn btn-custom">حفظ</button>
+                  </div>
+              </form>
+          </div>
+      </div>
+  </div>
+</div>
+
+
+    </div>
+
+    <!-- إضافة jQuery وBootstrap JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>
